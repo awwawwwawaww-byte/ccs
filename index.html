@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الهلال الأحمر التنظيمية • بوليتو</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            darkbg: '#090d14',
+            darkcard: '#111827',
+            crimson: {
+              500: '#ef4444',
+              600: '#e11d48',
+              700: '#be123c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .dark body {
+      background-color: #090d14;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(225, 29, 72, 0.16), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 20%, rgba(190, 18, 60, 0.08), transparent);
+      color: #f3f4f6;
+    }
+    html:not(.dark) body {
+      background-color: #f4f6fa;
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(225, 29, 72, 0.08), transparent);
+      color: #111827;
+    }
+    .glass-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .dark .glass-card {
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(225, 29, 72, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(225, 29, 72, 0.6); }
+
+    .accordion-content {
+      display: none;
+    }
+    .accordion-item.open .accordion-content {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-rose-600 selection:text-white pb-24">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 text-white font-bold shadow-2xl shadow-rose-900/40 text-sm transition-all">
+    <span id="toast-msg">تم النسخ بنجاح</span>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-50 glass-card border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainTab('docs')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600/25 to-red-900/40 border border-rose-500/40 flex items-center justify-center shrink-0">
+          <!-- Red Crescent SVG -->
+          <svg class="w-6 h-6 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 1 0 9.54 12.97 7.5 7.5 0 1 1-9.51-12.97H12z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight dark:text-white text-slate-900">الهلال الأحمر</h1>
+          <p class="text-[11px] font-semibold text-rose-500">البوابة التنظيمية • بوليتو</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl border border-black/5 dark:border-white/5">
+        <button onclick="switchMainTab('docs')" data-nav="docs" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">المستندات</button>
+        <button onclick="switchMainTab('maps')" data-nav="maps" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">الخرائط</button>
+        <button onclick="switchMainTab('violations')" data-nav="violations" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">المخالفات</button>
+        <button onclick="switchMainTab('attendance')" data-nav="attendance" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">رصد الحضور</button>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <button id="themeToggle" onclick="toggleTheme()" title="تبديل الوضع الليلي / النهاري" class="w-10 h-10 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 transition-colors">
+        <svg id="sunIcon" class="w-5 h-5 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="moonIcon" class="w-5 h-5 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden border-t border-black/5 dark:border-white/5 px-3 py-2 flex items-center justify-between gap-1 overflow-x-auto">
+      <button onclick="switchMainTab('docs')" data-nav="docs" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">المستندات</button>
+      <button onclick="switchMainTab('maps')" data-nav="maps" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">الخرائط</button>
+      <button onclick="switchMainTab('violations')" data-nav="violations" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">المخالفات</button>
+      <button onclick="switchMainTab('attendance')" data-nav="attendance" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">رصد الحضور</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- Welcome Hero Banner -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 relative overflow-hidden">
+      <div class="absolute -left-16 -top-16 w-48 h-48 bg-rose-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/25">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            البوابة التنظيمية الرسمية • مقاطعة بوليتو
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black dark:text-white text-slate-900">مرحباً بكم في موقع الهلال الأحمر بمقاطعة بوليتو</h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">الدليل الشامل للأنظمة واللوائح، خرائط التغطية، دليل ومولّد قرارات المخالفات، ورصد الحضور والترقيات.</p>
+        </div>
+
+        <!-- Quick Jump Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <button onclick="switchMainTab('docs')" class="text-right p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 hover:border-rose-500/40 transition-all">
+            <div class="text-xs font-extrabold dark:text-white text-slate-900">المستندات</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">11 بند تنظيمي</div>
+          </button>
+          <button onclick="switchMainTab('maps')" class="text-right p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 hover:border-rose-500/40 transition-all">
+            <div class="text-xs font-extrabold dark:text-white text-slate-900">الخرائط</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">5 خرائط</div>
+          </button>
+          <button onclick="switchMainTab('violations')" class="text-right p-3 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/35 transition-all">
+            <div class="text-xs font-extrabold text-rose-500">المخالفات</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">85 مخالفة + مولّد</div>
+          </button>
+          <button onclick="switchMainTab('attendance')" class="text-right p-3 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 hover:border-rose-500/40 transition-all">
+            <div class="text-xs font-extrabold dark:text-white text-slate-900">رصد الحضور</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">حاسبة الترقيات</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: المستندات (DOCS)                                    -->
+    <!-- ========================================================= -->
+    <section id="tab-docs" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-black dark:text-white text-slate-900">مستندات الهلال الأحمر</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">الدليل التنظيمي الرسمي الكامل (11 بنداً مفصّلاً مع الجداول والأكواد والضوابط).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAllDocs(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 transition-colors">توسيع الكل</button>
+          <button onclick="toggleAllDocs(false)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 transition-colors">طي الكل</button>
+        </div>
+      </div>
+
+      <!-- Docs Search -->
+      <div class="relative">
+        <input id="docsSearch" oninput="filterDocs()" type="text" placeholder="ابحث في المستندات (مثال: موجة 14، كود 7، الحالة 70، طيران، ترقية، إجازة، استقالة، راديو)..." class="w-full px-4 py-3.5 pr-11 rounded-xl glass-card text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60 placeholder:text-slate-400" />
+        <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+
+      <!-- Accordion Container -->
+      <div id="docsAccordion" class="space-y-3"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: الخرائط (MAPS)                                      -->
+    <!-- ========================================================= -->
+    <section id="tab-maps" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-black dark:text-white text-slate-900">خرائط التغطية والمناطق</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على أي خريطة لتكبيرها ومعاينتها بوضوح كامل، أو ارفع صور الخرائط الحقيقية من جهازك.</p>
+        </div>
+        <button onclick="toggleMapsManager()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-900/25 transition-colors shrink-0">
+          🖼 رفع / إدارة صور الخرائط
+        </button>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+        <span class="font-extrabold text-slate-500 dark:text-slate-300">دليل الخرائط:</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>موجة 14 (بوليتو وساندي)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>موجة 13 (لوس سانتوس)</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>مستشفى / نقطة إسعاف</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>ميناء / نقطة إخلاء</span>
+      </div>
+
+      <!-- Collapsible Custom Map Images Manager -->
+      <div id="mapsManager" class="hidden glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-rose-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold dark:text-white text-slate-900">رفع صور الخرائط الحقيقية أو إضافة روابطها</h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">ارفع كل صورة مباشرة من جهازك (تُحفظ تلقائياً في المتصفح)، أو ضع الصور في مجلد <code class="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono">maps/</code> بجانب ملف <code class="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono">index.html</code> بالأسماء الموضحة أدناه.</p>
+          </div>
+          <button onclick="resetCustomMaps()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-600 text-rose-500 hover:text-white transition-colors shrink-0">استعادة الافتراضي</button>
+        </div>
+        <div id="mapsManagerInputs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="mapsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: المخالفات (VIOLATIONS)                              -->
+    <!-- ========================================================= -->
+    <section id="tab-violations" class="tab-panel hidden space-y-8">
+
+      <!-- SECTION 1 (TOP): دليل المخالفات الشائعة (18 مخالفة) -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold text-rose-500">القسم الأول</span>
+            <h3 class="text-lg font-black dark:text-white text-slate-900">دليل المخالفات الشائعة (18 مخالفة)</h3>
+          </div>
+          <input id="commonViolSearch" oninput="renderCommonViolations()" type="text" placeholder="ابحث في المخالفات الشائعة..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        </div>
+        <div id="commonViolationsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- SECTION 2 (MIDDLE): الدليل الكامل للمخالفات والعقوبات (85 مخالفة) -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold text-rose-500">القسم الثاني</span>
+            <h3 class="text-lg font-black dark:text-white text-slate-900">دليل أنواع المخالفات والعقوبات الكامل (85 مخالفة)</h3>
+          </div>
+          <input id="allViolSearch" oninput="renderAllViolations()" type="text" placeholder="ابحث برقم المخالفة أو النص..." class="w-full lg:w-80 px-3.5 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        </div>
+
+        <!-- Tier Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 ml-1">الفئة:</span>
+          <button onclick="setTierFilter('all')" data-tier="all" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل (85)</button>
+          <button onclick="setTierFilter('1000000')" data-tier="1000000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الفصل / 1,000,000</button>
+          <button onclick="setTierFilter('750000')" data-tier="750000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">750,000</button>
+          <button onclick="setTierFilter('500000')" data-tier="500000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">500,000</button>
+          <button onclick="setTierFilter('300000')" data-tier="300000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">300,000</button>
+          <button onclick="setTierFilter('200000')" data-tier="200000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">200,000</button>
+        </div>
+
+        <!-- Scope Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 ml-1">نطاق التطبيق:</span>
+          <button onclick="setScopeFilter('all')" data-scope="all" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل</button>
+          <button onclick="setScopeFilter('للجميع')" data-scope="للجميع" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">للجميع</button>
+          <button onclick="setScopeFilter('يطبق على المشرفين')" data-scope="يطبق على المشرفين" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">يطبق على المشرفين</button>
+          <button onclick="setScopeFilter('خاص بمسؤول الترقيات')" data-scope="خاص بمسؤول الترقيات" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">خاص بمسؤول الترقيات</button>
+        </div>
+
+        <div id="allViolationsCount" class="text-xs text-slate-500 dark:text-slate-400 font-semibold"></div>
+        <div id="allViolationsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pl-1"></div>
+      </div>
+
+      <!-- SECTION 3 (BOTTOM): مولّد قرارات المخالفات للديسكورد -->
+      <div id="decisionGenerator" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-rose-500/30">
+        <div>
+          <span class="text-[11px] font-bold text-rose-500">القسم الثالث</span>
+          <h3 class="text-lg font-black dark:text-white text-slate-900">مولّد قرارات المخالفات للديسكورد</h3>
+        </div>
+
+        <!-- 4 Quick Templates -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="applyDecisionTemplate('warn1')" class="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-right transition-all">
+            <div class="text-xs font-extrabold text-amber-500">إنذار أول</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 300,000</div>
+          </button>
+          <button onclick="applyDecisionTemplate('warn2')" class="p-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-right transition-all">
+            <div class="text-xs font-extrabold text-orange-500">إنذار ثاني</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 600,000</div>
+          </button>
+          <button onclick="applyDecisionTemplate('final')" class="p-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-right transition-all">
+            <div class="text-xs font-extrabold text-rose-500">إنذار نهائي</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 1,000,000</div>
+          </button>
+          <button onclick="applyDecisionTemplate('dismiss')" class="p-3 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/40 text-right transition-all">
+            <div class="text-xs font-extrabold text-red-500">مخصص / فصل</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">فصل من القطاع</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Inputs -->
+          <div class="space-y-4">
+            <!-- Approver -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-300">معتمد القرار (التوقيع)</label>
+                <button type="button" onclick="toggleRoleIdsEditor()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors">⚙ تعديل آيديات الرتب</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="setApprover('field')" id="approverFieldBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">إشراف ميداني</button>
+                <button type="button" onclick="setApprover('general')" id="approverGeneralBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">إشراف عام</button>
+              </div>
+              <!-- Collapsible Role IDs Editor -->
+              <div id="roleIdsEditor" class="hidden mt-2.5 p-3 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">آيدي رتبة الإشراف الميداني</label>
+                  <input id="fieldRoleId" oninput="updateDecisionPreview()" type="text" value="1071933366934458489" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">آيدي رتبة الإشراف العام</label>
+                  <input id="generalRoleId" oninput="updateDecisionPreview()" type="text" value="1164572574391476264" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Paramedic ID -->
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">آيدي المسعف (Discord ID)</label>
+              <input id="decUserId" oninput="updateDecisionPreview()" type="text" placeholder="مثال: 1265222915641708556" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+            </div>
+
+            <!-- Penalty Text & Deadline -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">نص القرار / العقوبة</label>
+                <input id="decPenalty" oninput="updateDecisionPreview()" type="text" value="إنذار أول + غرامة مالية" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">المهلة (للسداد / التنفيذ)</label>
+                <input id="decDeadline" oninput="updateDecisionPreview()" type="text" value="48 ساعة" placeholder="مثال: 48 ساعة" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+            </div>
+
+            <!-- Fine & Quick Fine Buttons -->
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">الغرامة المالية</label>
+              <input id="decFine" oninput="updateDecisionPreview()" type="number" value="300000" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60 mb-2" />
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setQuickFine(200000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">200,000</button>
+                <button onclick="setQuickFine(300000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">300,000</button>
+                <button onclick="setQuickFine(500000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">500,000</button>
+                <button onclick="setQuickFine(600000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">600,000</button>
+                <button onclick="setQuickFine(750000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">750,000</button>
+                <button onclick="setQuickFine(1000000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">1,000,000</button>
+              </div>
+            </div>
+
+            <!-- Selected Reasons -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-500 dark:text-slate-300">الأسباب المختارة</label>
+                <button onclick="clearSelectedViolations()" class="text-[11px] font-bold text-rose-500 hover:underline">مسح الكل</button>
+              </div>
+              <div id="selectedReasonsContainer" class="space-y-1.5 mb-2"></div>
+              <div class="flex gap-2">
+                <input id="customReasonInput" type="text" placeholder="أضف سبباً مخصصاً..." class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                <button onclick="addCustomReason()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">إضافة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Discord Preview -->
+          <div class="flex flex-col justify-between bg-[#1e1f22] text-gray-100 rounded-2xl p-4 border border-white/10">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="text-xs font-bold text-gray-300">معاينة القرار في ديسكورد</span>
+                </div>
+                <span class="text-[11px] text-gray-400">Discord Markdown</span>
+              </div>
+              <pre id="decisionPreview" class="whitespace-pre-wrap font-tajawal text-xs sm:text-sm leading-relaxed text-gray-200 bg-[#2b2d31] p-4 rounded-xl border-r-4 border-rose-500 min-h-[220px]"></pre>
+            </div>
+            <button onclick="copyDecisionText()" class="mt-4 w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">
+              نسخ القرار للديسكورد
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: رصد الحضور (ATTENDANCE)                             -->
+    <!-- ========================================================= -->
+    <section id="tab-attendance" class="tab-panel hidden space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-600/20 border border-rose-500/30 flex items-center justify-center text-rose-500 font-black">☰</div>
+        <h3 class="text-2xl font-black dark:text-white text-slate-900">رصد الحضور</h3>
+      </div>
+
+      <!-- 3 Top Attendance Tabs -->
+      <div class="glass-card rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
+        <button onclick="switchAttendanceTab('basic')" data-att-tab="basic" class="att-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all">رصد قطاع أساسي</button>
+        <button onclick="switchAttendanceTab('admin')" data-att-tab="admin" class="att-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all">رصد الإدارة</button>
+        <button onclick="switchAttendanceTab('bot')" data-att-tab="bot" class="att-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all">رصد ساعات البوت</button>
+      </div>
+
+      <!-- SUB-TAB 1: رصد قطاع أساسي -->
+      <div id="att-panel-basic" class="att-panel space-y-5">
+
+        <!-- Card 1: رسالة البحث في ديسكورد -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-lg font-black dark:text-white text-slate-900">رسالة البحث في ديسكورد</h4>
+            <button onclick="toggleRoomsEditor()" class="text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors flex items-center gap-1">
+              <span>⚙</span> تعديل أسماء الرومات
+            </button>
+          </div>
+
+          <!-- Collapsible Rooms Editor -->
+          <div id="roomsEditor" class="hidden p-4 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير العمليات</label>
+              <input id="roomOps" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-العمليات" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير النائب</label>
+              <input id="roomDeputy" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-النائب" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم دفتر الحضور</label>
+              <input id="roomAttendance" oninput="updateDiscordSearchQueries()" type="text" value="دفتر-الحضور" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير الإشراف</label>
+              <input id="roomSupervision" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-الإشراف" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم ساعات البوت</label>
+              <input id="roomBot" oninput="updateDiscordSearchQueries()" type="text" value="ساعات-البوت" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">روم حضور المعتمد</label>
+              <input id="roomCertified" oninput="updateDiscordSearchQueries()" type="text" value="دفتر-حضور-المعتمد" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+            </div>
+          </div>
+
+          <!-- 4 Role Sub-Tabs -->
+          <div class="bg-black/5 dark:bg-black/30 p-1.5 rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button onclick="switchRoleTab('paramedic')" data-role-tab="paramedic" class="role-tab-btn py-2 rounded-lg text-xs font-extrabold transition-all">مسعف</button>
+            <button onclick="switchRoleTab('supervisor')" data-role-tab="supervisor" class="role-tab-btn py-2 rounded-lg text-xs font-extrabold transition-all">مشرف ميداني</button>
+            <button onclick="switchRoleTab('certified')" data-role-tab="certified" class="role-tab-btn py-2 rounded-lg text-xs font-extrabold transition-all">معتمد</button>
+            <button onclick="switchRoleTab('course')" data-role-tab="course" class="role-tab-btn py-2 rounded-lg text-xs font-extrabold transition-all">دورة إشراف</button>
+          </div>
+
+          <!-- User ID & Last Promotion Date -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">اليوزر / ID</label>
+              <input id="attUserId" oninput="updateDiscordSearchQueries()" type="text" value="1265222915641708556" placeholder="أدخل Discord ID" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">تاريخ آخر ترقية</label>
+              <input id="attLastPromo" oninput="updateDiscordSearchQueries()" type="date" value="2026-12-01" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+            </div>
+          </div>
+
+          <!-- Generated Search Commands -->
+          <div id="discordCommandsContainer" class="space-y-3"></div>
+
+          <!-- Reports Total Calculator (Shown for Paramedic) -->
+          <div id="reportsCalcBox" class="pt-4 border-t border-black/10 dark:border-white/10 space-y-3">
+            <div class="text-xs font-extrabold text-rose-500">حساب إجمالي التقارير (اكتب عدد النتائج اللي طلع في بحث ديسكورد)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">نتائج تقارير النائب (from)</label>
+                <input id="deputyCount" oninput="calcTotalReports()" type="number" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">نتائج تقارير العمليات (mentions) — يُحتسب النصف</label>
+                <input id="opsCount" oninput="calcTotalReports()" type="number" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+              <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">إجمالي التقارير (النائب + نصف العمليات)</div>
+              <div id="totalReportsResult" class="text-2xl font-black text-rose-500 mt-1">0</div>
+              <div id="totalReportsBreakdown" class="text-[11px] text-slate-400 mt-1">0 + (0 ÷ 2) = 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: تحليل وحساب أيام الحضور (Basic) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black dark:text-white text-slate-900">تحليل وحساب أيام الحضور</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">الصق سجلات الدخول والخروج المنسوخة من ديسكورد لحساب الأيام والساعات والأيام غير المحتسبة.</p>
+            </div>
+            <button onclick="loadSampleLogs('basic')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10">تحميل مثال تجريبي</button>
+          </div>
+          <textarea id="logsInput-basic" rows="7" dir="ltr" placeholder="الصق سجل الدخول والخروج هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+          <button onclick="analyzeLogs('basic')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام الحضور</button>
+          <div id="logsResult-basic" class="hidden space-y-4 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: رصد الإدارة -->
+      <div id="att-panel-admin" class="att-panel hidden space-y-5">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black dark:text-white text-slate-900">رصد حضور الإدارة والمشرفين</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">الصق سجلات الدخول والخروج الإدارية لحساب إجمالي الساعات والأيام المحتسبة.</p>
+            </div>
+            <button onclick="loadSampleLogs('admin')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10">تحميل مثال تجريبي</button>
+          </div>
+          <textarea id="logsInput-admin" rows="7" dir="ltr" placeholder="الصق سجل الدخول والخروج هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+          <button onclick="analyzeLogs('admin')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام الحضور</button>
+          <div id="logsResult-admin" class="hidden space-y-4 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: رصد ساعات البوت -->
+      <div id="att-panel-bot" class="att-panel hidden space-y-5">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black dark:text-white text-slate-900">رصد ساعات البوت</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">الصق سجلات البوت (الدخول والخروج) لحساب الساعات والأيام المحتسبة تلقائياً.</p>
+            </div>
+            <button onclick="loadSampleLogs('bot')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10">تحميل مثال تجريبي</button>
+          </div>
+          <textarea id="logsInput-bot" rows="7" dir="ltr" placeholder="الصق سجل الدخول والخروج هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+          <button onclick="analyzeLogs('bot')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام الحضور</button>
+          <div id="logsResult-bot" class="hidden space-y-4 pt-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bar for Selected Violations -->
+  <div id="floatingViolBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900/95 text-white border border-rose-500/50 shadow-2xl shadow-black/60 backdrop-blur-md w-[92%] max-w-xl justify-between">
+    <div class="flex items-center gap-3">
+      <span id="floatCount" class="w-7 h-7 rounded-lg bg-rose-600 flex items-center justify-center font-black text-xs">0</span>
+      <div class="leading-tight">
+        <div class="text-xs font-bold">مخالفات محددة</div>
+        <div id="floatFine" class="text-[11px] text-rose-400 font-bold">إجمالي الغرامة: 0</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="scrollToGenerator()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold transition-colors">الانتقال للمولّد</button>
+      <button onclick="clearSelectedViolations()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors">مسح</button>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Maps -->
+  <div id="mapLightbox" onclick="closeLightbox(event)" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="relative max-w-6xl w-full bg-darkcard rounded-2xl border border-white/15 overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <h4 id="lightboxTitle" class="text-sm sm:text-base font-extrabold text-white"></h4>
+        <div class="flex items-center gap-1.5">
+          <button onclick="zoomLightbox(-0.25)" title="تصغير" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-black flex items-center justify-center transition-colors">−</button>
+          <button onclick="resetLightboxZoom()" id="lightboxZoomLabel" class="px-2.5 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-bold transition-colors">100%</button>
+          <button onclick="zoomLightbox(0.25)" title="تكبير" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-black flex items-center justify-center transition-colors">+</button>
+          <button onclick="closeLightbox()" class="w-8 h-8 mr-1 rounded-lg bg-white/10 hover:bg-rose-600 text-white font-bold flex items-center justify-center transition-colors">✕</button>
+        </div>
+      </div>
+      <div class="p-4 bg-[#070b12] flex items-center justify-center max-h-[82vh] overflow-auto">
+        <div id="lightboxContent" class="transition-transform duration-200 origin-center w-full flex items-center justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. UTILITIES (TOAST, COPY, FORMAT, THEME)
+    // =========================================================================
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function copyText(text, toastMessage = 'تم النسخ بنجاح') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(toastMessage);
+          return;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(toastMessage))
+          .catch(() => showToast('تعذّر النسخ تلقائياً'));
+      } else {
+        showToast('تعذّر النسخ تلقائياً');
+      }
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      try {
+        localStorage.setItem('red_crescent_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    (function initSavedTheme() {
+      try {
+        const saved = localStorage.getItem('red_crescent_theme');
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+
+    // =========================================================================
+    // 2. MAIN NAVIGATION
+    // =========================================================================
+    function switchMainTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        const isMobile = btn.classList.contains('flex-1');
+        if (isMobile) {
+          btn.className = active
+            ? 'nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-extrabold whitespace-nowrap bg-rose-600 text-white shadow-md shadow-rose-900/30 transition-all'
+            : 'nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 transition-all';
+        } else {
+          btn.className = active
+            ? 'nav-btn px-4 py-2 rounded-lg text-sm font-extrabold bg-rose-600 text-white shadow-md shadow-rose-900/30 transition-all'
+            : 'nav-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 transition-all';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. TAB 1: المستندات (11 OFFICIAL SECTIONS FROM مستندات_الهلال_الأحمر.docx)
+    // =========================================================================
+    const docsData = [
+      {
+        num: 1,
+        title: 'أمور يجب فهمها',
+        badge: 'أساسيات التوظيف',
+        content: [
+          'أولاً: بمجرد قبولك في الهلال الأحمر تصبح موظفاً حكومياً ولا يمكنك تغيير وظيفتك أو الذهاب لشراء مركبة أو استعمال مركبتك الشخصية والتجول في المدينة أو الإجرام بشكل عام إلا بطلب إجازة، وسيتم شرح آلية الإجازات في هذه الدورة.',
+          'ثانياً: يجب عليك الالتزام ببروتوكولات الراديو وتسجيل الدخول والانضمام، وخلاف ذلك سيتم فصلك وتغريمك.',
+          'ثالثاً: سيتم شرح كل ما تحتاجه في قطاع الهلال الأحمر في هذا الدليل، بعد ذلك سيكون هنالك اختبار نظري للتأكد من فهمك للدليل.',
+          'رابعاً: بعد قبولك بشكل رسمي يجب عليك فهم أنك لا تمثل نفسك، بل تمثل قطاع الهلال الأحمر كاملاً بمن فيهم القيادات وزملائك، لذلك نرجو منك الالتزام، وفي حال ليس لديك رغبة بالالتزام يجب عليك مغادرة التوظيف حالاً.'
+        ]
+      },
+      {
+        num: 2,
+        title: 'تردد الموجات',
+        badge: 'الراديو والموجات',
+        content: [
+          'عموم وحدات لوس سانتوس: تتواجد داخل موجة 13.',
+          'عموم وحدات ساندي وبوليتو: تتواجد داخل موجة 14.'
+        ],
+        table: {
+          headers: ['الموجة', 'القطاع / الجهة'],
+          rows: [
+            ['الموجة 4', 'الأمن العام (عمليات لوس سانتوس)'],
+            ['الموجة 5', 'الأمن العام (عمليات ساندي وبوليتو)'],
+            ['الموجة 6', 'الأمن العام (شعبة المرور)'],
+            ['الموجة 7', 'أمن الطرق'],
+            ['الموجة 8، 9، 21', 'أمن المنشآت'],
+            ['الموجة 12', 'الرقابة والتفتيش (في حالة مشاهدة هاك فقط)'],
+            ['الموجة 13', 'الهلال الأحمر (وحدات لوس سانتوس)'],
+            ['الموجة 14', 'الهلال الأحمر (وحدات ساندي وبوليتو)'],
+            ['الموجة 15، 16، 25، 26', 'حرس الحدود'],
+            ['الموجة 17', 'الميكانيك'],
+            ['الموجة 18', 'الميكانيك']
+          ]
+        }
+      },
+      {
+        num: 3,
+        title: 'آلية المباشرة في الميدان',
+        badge: 'خطوات المباشرة',
+        ordered: true,
+        content: [
+          'يجب عليك تسجيل الدخول في دفتر الحضور.',
+          'يجب عليك التوجه إلى روم العمليات لطلب التوجيه والمباشرة بالميدان.',
+          'تسجيل الدخول في المستشفى.',
+          'تغيير المسمى الميداني حسب التوجيه ويكون كالتالي: التوجيه | الكود الوظيفي (مثال: لام 4 | E-413).',
+          'في حال كتابة كود 7 يكون المسمى الميداني: كود 7 | لام 4 | E-413.',
+          'التوجه لأقرب مستشفى وإخراج المركبة من الكراج المخصص.',
+          'الدخول للموجة.',
+          'التوجه للموقع المحدد لك من العمليات والتوقف عند نقطة ثابتة.'
+        ]
+      },
+      {
+        num: 4,
+        title: 'أكواد الحالات',
+        badge: 'الأكواد الميدانية',
+        table: {
+          headers: ['الكود', 'الاستخدام والشرح'],
+          rows: [
+            ['كود 1', 'يذكر عند تمام جاهزيتك للمباشرة بالميدان بعد التأكد من الطعام والشراب، توفر العدد الإسعافية وتصليح المركبة ووصولك لموقع توجيهك.'],
+            ['كود 2', 'يستخدم عند وجود مسقط في منطقة نائية في حدود وحدات البحث والإنقاذ ولم يكتمل العدد المسموح لتفعيل الدورة.'],
+            ['كود 3', 'يذكر للعمليات عند مباشرة موقع يتواجد فيه 3 مسقطين أو أكثر (مسعفين، عساكر، ميكانيك، مواطنين) مع ذكر الموقع.'],
+            ['كود 4', 'يذكر عند حاجتك لطلب إذن بالعبور من نداء إستغاثة والموقع آمن.'],
+            ['كود 6', 'يذكر عند حاجتك للتزود بعدة الإسعافات الأولية، أو لاستلام الترقية أو المركبة الجديدة.'],
+            ['كود 7', 'يذكر عند حاجتك للغفوة أو الابتعاد عن الجهاز لمدة لا تزيد عن 15 دقيقة.'],
+            ['كود 8', 'يذكر عند مشاهدة مسقط يحمل سلاحاً (مسدس، سكين، شوزن) ليمنحك العمليات الإذن بالذهاب لموجة الأمن العام.'],
+            ['الحالة 70', 'تذكر عند وقوع خلل تقني عام أو خاص (إنترنت أو كراش).']
+          ]
+        },
+        content: []
+      },
+      {
+        num: 5,
+        title: 'تعليمات هامة',
+        badge: 'ضوابط الميدان',
+        content: [
+          'عدم إنعاش المصابين في منتصف الشارع، يجب حملهم إلى أقرب رصيف.',
+          'عدم تمرير الاستفسارات العامة من خلال الموجة (التوجه لروم العمليات).',
+          'يجب الإطلاع على التحديثات الهامة للهلال الأحمر قبل الدخول والمباشرة.',
+          'في حال مباشرتك للحالات المسقطة على أطراف نداء الاستغاثة بدون توجيه، يعتبر مخالفة.',
+          'يمنع منعاً باتاً وضع أي نوع من التفاعل (الريأكشن) على جميع تحديثات القطاع.',
+          'لا يحق لأي قطاع آخر أن يأمرك بدخول نداء الاستغاثة.',
+          'تسجيل دخولك دون تشغيل التصوير يحملك كامل المسؤولية.',
+          'يمنع قيادة مركبتك الخاصة تحت أي ظرف دون طلب إجازة.',
+          'أولوية الإنعاش للمسقطين: مسعف - عسكري - ميكانيكي - مواطن.',
+          'ممنوع المباشرة في موقع إطلاق النار ومغادرة الموقع فوراً.',
+          'يمنع منشن @الهلال الأحمر أو @here أو @everyone.'
+        ]
+      },
+      {
+        num: 6,
+        title: 'نظام الاستقالات',
+        badge: 'الاستقالة',
+        content: [
+          'لا يسمح لحاملي رتبة متدرب أو مستوى 1 بطلبها.',
+          'في حال الإصرار على الاستقالة وأنت تحمل رتبة متدرب يترتب عليها: غرامة بقيمة $1,000,000 ومنع التوظيف لمدة 14 يوم.',
+          'وفي حال الإصرار على الاستقالة وأنت تحمل رتبة مستوى 1 يترتب عليها: غرامة بقيمة $500,000 ومنع التوظيف لمدة 7 أيام.'
+        ]
+      },
+      {
+        num: 7,
+        title: 'المخالفات الشائعة',
+        badge: '18 مخالفة',
+        content: [
+          'القيادة غير الواقعية مثل (السرعة - تفحيط - عكس سير - طلوع أوف رود - إلخ).',
+          'مقاطعة البلاغات وعدم ترك 5 ثوانٍ بين بلاغ وآخر.',
+          'تشويه سمعة القطاع بأي شكل من الأشكال.',
+          'عدم كتابة أو تحديث المسمى في الـ FiveM.',
+          'المباشرة في موقع غير الموجه لك.',
+          'التواجد في روم العمليات أكثر من 3 دقائق.',
+          'عدم الحضور للاستدعاء.',
+          'دخول نداء استغاثة أو استنفار أمني بدون إذن.',
+          'المباشرة في موقع غير آمن.',
+          'الأفك أو كود 7 (أكثر من 10 دقائق).',
+          'إهمال المركبة.',
+          'المباشرة بدون توجيه.',
+          'إركاب مواطن في مركبة الإسعاف.',
+          'التهرب الوظيفي.',
+          'تدبيل الإنعاش.',
+          'الأسلوب غير اللائق.',
+          'الخروج وحدة مشتركة.',
+          'المباشرة في البحار والجبال.'
+        ]
+      },
+      {
+        num: 8,
+        title: 'آلية التواجد والترشيح',
+        badge: 'الحضور والترشيح',
+        sections: [
+          {
+            heading: 'آلية احتساب أيام التواجد',
+            items: [
+              'يجب أن يكون بين تسجيل الدخول والخروج في اليوم الواحد ساعة على الأقل.',
+              'يجب تسجيل الدخول والخروج في دفتر الحضور ساعة كاملة على الأقل.',
+              'في حال نسيان تسجيل الدخول أو الخروج لن يتم احتساب اليوم.',
+              'تنويه: في حال عدم تسجيل الدخول أو الخروج 3 أيام متتالية في دفتر الحضور يترتب على ذلك مخالفة الفصل من القطاع.'
+            ]
+          },
+          {
+            heading: 'آلية إعلان ترشيح الترقيات',
+            items: [
+              'يتم استقبال طلبات الترشيح حسب إعلان الترشيح في روم (إعلانات الدورات) في يوم الثلاثاء.',
+              'ويتم الإعلان عن الأسماء في يوم الخميس.'
+            ]
+          },
+          {
+            heading: 'ضوابط الترشيح',
+            items: [
+              'في حال حضور مرشح غير مستوفٍ للشروط تصدر له (غرامة وإنذار).',
+              'يمكنك فتح تكت (تظلم من ترقية) في حال عدم قدرتك على الحضور خلال فترة الدورة لأسباب طارئة بشرط إتمامك كافة الشروط.',
+              'تحذير: في حال فتح تكت تظلم من ترقية دون إكمال كافة الشروط سيحرر لك مخالفة فورية.',
+              'تنويه: يجب على جميع الراغبين بحضور الترشيح والترقية حضور دورة العمليات المقامة كل يوم جمعة.'
+            ]
+          }
+        ],
+        content: []
+      },
+      {
+        num: 9,
+        title: 'نظام الإجازات',
+        badge: 'الإجازات والرصيد',
+        content: [
+          'إجازات داخلية: لا يسمح لحاملي رتبة متدرب بطلبها، وهي متاحة لحاملي رتبة مستوى 1 فأعلى. يجب سداد المخالفات قبل الطلب.',
+          'الإجازات الداخلية: يتقدم المسعف بطلبها في حالة رغبته بالتواجد كمواطن لفترة محدودة وآلية معينة.',
+          'إجازات خارجية: للغياب من 3 إلى 21 يوماً متواصلة خارج المقاطعة. يمكن لحاملي رتبة مستوى 1 فأعلى طلبها.',
+          'يجب سداد المخالفات إن وجدت أثناء طلبك للإجازة. لا يمكنك طلب إجازة مرتين في نفس اليوم أو تمديد الإجازة (بين كل إجازة 24 ساعة).',
+          'يمكن طلبها في الأيام التالية (الأحد - الثلاثاء - الجمعة) بشروط وهي: توفر 20 وحدة في الميدان (دون احتساب المشرفين والقيادة).',
+          'يمكن طلبها في الأيام التالية (السبت - الاثنين - الأربعاء - الخميس) بشروط وهي: إتمام 3 ساعات عمل متتالية في نفس اليوم + توفر 20 وحدة في الميدان (دون احتساب المشرفين والقيادة).'
+        ],
+        table: {
+          headers: ['المستوى', 'الرصيد'],
+          rows: [
+            ['مستوى 1', '14 ساعة'],
+            ['مستوى 2', '16 ساعة'],
+            ['مستوى 3', '18 ساعة'],
+            ['مستوى 4', '20 ساعة'],
+            ['مستوى 5', '22 ساعة'],
+            ['مستوى 6', '24 ساعة'],
+            ['مستوى 7', '26 ساعة'],
+            ['مستوى 8', '28 ساعة'],
+            ['مستوى 9', '30 ساعة'],
+            ['مستوى 10', '35 ساعة']
+          ]
+        },
+        notes: ['يتجدد الرصيد كل يوم أحد الساعة 12 ص.']
+      },
+      {
+        num: 10,
+        title: 'نظام الترقيات',
+        badge: 'سلم الترقيات',
+        table: {
+          headers: ['الرتبة', 'متطلبات الترقية حسب رتبتك', 'زمن الترقية'],
+          rows: [
+            ['من متدرب إلى مستوى 1', '7 أيام من تعيينك + 5 أيام تواجد + اجتياز دورة العمليات', '7 أيام من تاريخ تعيينك'],
+            ['من مستوى 1 إلى مستوى 2', '10 أيام تواجد + المشاركة في 15 تقرير عمليات (اجتياز اختبار الترشيح للمستوى)', '14 يوماً من تاريخ آخر ترقية'],
+            ['من مستوى 2 إلى مستوى 3', '15 يوم تواجد + المشاركة في 25 تقرير عمليات (اجتياز اختبار الترشيح للمستوى)', '21 يوماً من تاريخ آخر ترقية'],
+            ['من مستوى 3 إلى مستوى 4', '20 يوم تواجد + المشاركة في 30 تقرير عمليات (اجتياز اختبار الترشيح للمستوى)', '28 يوماً من تاريخ آخر ترقية'],
+            ['مستوى 4', 'ترشيح (الإشراف الميداني) عمر 18 فما فوق + اجتياز اختبار الإشراف الميداني', '—'],
+            ['من مستوى 4 إلى مستوى 5', '150 ساعة مباشرة', '40 يوماً من تاريخ آخر ترقية'],
+            ['من مستوى 5 إلى مستوى 6', '170 ساعة مباشرة', '45 يوماً من تاريخ آخر ترقية'],
+            ['من مستوى 6 إلى مستوى 7', '200 ساعة مباشرة', '50 يوماً من تاريخ آخر ترقية'],
+            ['من مستوى 7 إلى مستوى 8', 'ترشيح القيادة (الإشراف العام)', '—'],
+            ['من مستوى 8 إلى مستوى 9', 'ترشيح القيادة', '—'],
+            ['من مستوى 9 إلى مستوى 10', 'ترشيح القيادة', '—']
+          ]
+        },
+        content: [],
+        notes: ['ملاحظة: الشروط وزمن الترقية قابلة للتعديل.']
+      },
+      {
+        num: 11,
+        title: 'نظام ترقيات المعتمدين',
+        badge: 'ترقيات المعتمدين',
+        table: {
+          headers: ['الترقية', 'متطلباتها'],
+          rows: [
+            ['من متدرب إلى مستوى 1', '3 أيام تواجد'],
+            ['من مستوى 1 إلى مستوى 2', 'اجتياز اختبار الترشيح للمستوى + 7 أيام تواجد'],
+            ['من مستوى 2 إلى مستوى 3', 'اجتياز اختبار الترشيح للمستوى + 12 يوماً تواجد'],
+            ['من مستوى 3 إلى مستوى 4', 'اجتياز اختبار الترشيح للمستوى + 14 يوماً تواجد'],
+            ['مستوى الإشراف الميداني 4', 'اجتياز اختبار الإشراف الميداني + 18 يوم تواجد من آخر ترقية'],
+            ['من مستوى 4 إلى مستوى 5', '21 يوم تواجد + التواجد في 30 تقرير'],
+            ['من مستوى 5 إلى مستوى 6', '25 يوم تواجد + التواجد في 35 تقرير'],
+            ['من مستوى 6 إلى مستوى 7', '28 يوم تواجد + التواجد في 40 تقرير'],
+            ['من مستوى 7 إلى مستوى 8', 'الإشراف العام + 28 يوم تواجد + 40 تقرير إشراف'],
+            ['من مستوى 8 إلى مستوى 9', 'ترشيح من القيادة'],
+            ['من مستوى 9 إلى مستوى 10', 'ترشيح من القيادة']
+          ]
+        },
+        content: [],
+        notes: [
+          'ملاحظة: الشروط وزمن الترقية قابلة للتعديل.',
+          'الإشراف العام: لن يتم ترقيتك في حال لم يتم ترشيحك من قبل القيادة.',
+          'تم إعفاء جميع المعتمدين من التقارير للعمليات ونائب العمليات من متطلبات الترقية، لكن لا يحق لأي شخص يحمل دور العمليات رفض الاستلام متى ما استدعت الحاجة لذلك.',
+          'ملاحظة: لن يتم ترقيتك في حال كان عليك تأخير ترقية أو نقص في عدد أيام التواجد.'
+        ]
+      }
+    ];
+
+    function renderDocs() {
+      const container = document.getElementById('docsAccordion');
+      if (!container) return;
+      const q = (document.getElementById('docsSearch')?.value || '').trim().toLowerCase();
+      const filtered = docsData.filter(d => {
+        if (!q) return true;
+        const inTitle = d.title.toLowerCase().includes(q);
+        const inBadge = (d.badge || '').toLowerCase().includes(q);
+        const inContent = (d.content || []).some(line => line.toLowerCase().includes(q));
+        const inNotes = (d.notes || []).some(line => line.toLowerCase().includes(q));
+        const inSections = (d.sections || []).some(sec =>
+          sec.heading.toLowerCase().includes(q) || sec.items.some(it => it.toLowerCase().includes(q))
+        );
+        const inTable = d.table
+          ? d.table.rows.some(row => row.some(cell => cell.toLowerCase().includes(q)))
+          : false;
+        return inTitle || inBadge || inContent || inNotes || inSections || inTable;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400 font-bold">لا توجد نتائج مطابقة للبحث.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((d, i) => `
+        <div class="accordion-item glass-card rounded-2xl overflow-hidden ${i === 0 && !q ? 'open' : (q ? 'open' : '')}">
+          <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-right hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-rose-600/15 text-rose-500 font-black text-xs flex items-center justify-center shrink-0">${d.num}</span>
+              <div>
+                <h4 class="text-sm sm:text-base font-extrabold dark:text-white text-slate-900">${d.title}</h4>
+                <span class="text-[11px] font-bold text-rose-500">${d.badge}</span>
+              </div>
+            </div>
+            <svg class="accordion-chevron w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="accordion-content px-5 pb-5 pt-3 border-t border-black/5 dark:border-white/5 space-y-4">
+            ${(d.content && d.content.length > 0) ? (
+              d.ordered
+                ? `<ol class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-decimal pr-5">${d.content.map(line => `<li>${line}</li>`).join('')}</ol>`
+                : `<ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pr-5">${d.content.map(line => `<li>${line}</li>`).join('')}</ul>`
+            ) : ''}
+
+            ${(d.sections && d.sections.length > 0) ? d.sections.map(sec => `
+              <div class="space-y-2">
+                <h5 class="text-xs sm:text-sm font-extrabold text-rose-500">${sec.heading}:</h5>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pr-5">
+                  ${sec.items.map(it => `<li>${it}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('') : ''}
+
+            ${d.table ? `
+              <div class="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+                <table class="w-full text-right text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-rose-600/10 text-rose-500">
+                      ${d.table.headers.map(h => `<th class="p-2.5 font-extrabold">${h}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-black/5 dark:divide-white/5">
+                    ${d.table.rows.map(row => `
+                      <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+                        ${row.map((cell, ci) => `<td class="p-2.5 ${ci === 0 ? 'font-extrabold dark:text-white text-slate-900 whitespace-nowrap' : 'text-slate-600 dark:text-slate-300'}">${cell}</td>`).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+
+            ${(d.notes && d.notes.length > 0) ? `
+              <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-600 dark:text-rose-300 font-semibold leading-relaxed space-y-1.5">
+                ${d.notes.map(n => `<div>• ${n}</div>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterDocs() {
+      renderDocs();
+    }
+
+    function toggleAllDocs(open) {
+      document.querySelectorAll('#docsAccordion .accordion-item').forEach(item => {
+        item.classList.toggle('open', open);
+      });
+    }
+
+    // =========================================================================
+    // 4. TAB 2: الخرائط (5 TACTICAL MAPS + LOCAL FOLDER + DEVICE UPLOAD + LIGHTBOX ZOOM)
+    // =========================================================================
+    const MAPS_STORAGE_KEY = 'red_crescent_polito_custom_maps_v1';
+    const MAPS_DB_NAME = 'red_crescent_polito_maps_db';
+    const MAPS_DB_STORE = 'map_images';
+    let uploadedMapObjectUrls = {};
+    let lightboxZoom = 1;
+
+    const mapsData = [
+      {
+        id: 'full_map',
+        localPath: 'maps/full-map.jpg',
+        title: 'الخريطة كاملة (لوس + جزيرة فرسان + ساندي + بوليتو + جزيرة بوليتو)',
+        freq: 'موجة 13 + 14',
+        desc: 'نظرة شاملة على كامل نطاق التغطية الإسعافية والطرق السريعة الرابطة بين الشمال والجنوب.',
+        fullWidth: true,
+        svg: `<svg viewBox="0 0 960 480" class="w-full h-auto rounded-xl bg-[#07111f]">
+          <defs>
+            <pattern id="gridFull" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1b2a41"/>
+              <stop offset="100%" stop-color="#111c2e"/>
+            </linearGradient>
+          </defs>
+          <rect width="960" height="480" fill="url(#gridFull)"/>
+          <path d="M 130 390 Q 175 245 260 175 Q 375 75 515 72 Q 665 78 730 185 Q 780 285 725 385 Q 570 430 410 420 Q 250 435 130 390 Z" fill="url(#landGrad)" stroke="#334155" stroke-width="2.5"/>
+          <path d="M 615 58 Q 675 40 725 68 Q 740 105 690 120 Q 630 118 615 58 Z" fill="#1b2a41" stroke="#f43f5e" stroke-width="2"/>
+          <path d="M 790 340 Q 855 320 895 365 Q 890 420 825 425 Q 775 405 790 340 Z" fill="#1b2a41" stroke="#10b981" stroke-width="2"/>
+          <line x1="120" y1="275" x2="780" y2="275" stroke="#e11d48" stroke-width="2" stroke-dasharray="10 6" opacity="0.8"/>
+          <rect x="135" y="252" width="135" height="20" rx="5" fill="rgba(225,29,72,0.22)" stroke="#e11d48" stroke-width="1"/>
+          <text x="202" y="266" fill="#fda4af" font-size="10" font-weight="bold" text-anchor="middle">حد التغطية: موجة 14 ↑</text>
+          <rect x="135" y="282" width="135" height="20" rx="5" fill="rgba(59,130,246,0.22)" stroke="#3b82f6" stroke-width="1"/>
+          <text x="202" y="296" fill="#bfdbfe" font-size="10" font-weight="bold" text-anchor="middle">حد التغطية: موجة 13 ↓</text>
+          <path d="M 455 110 C 310 140 245 250 355 365" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.7"/>
+          <path d="M 495 112 C 625 145 660 255 520 365" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.7"/>
+          <path d="M 475 125 L 485 215 L 450 350" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="475" cy="112" r="38" fill="rgba(225,29,72,0.22)" stroke="#e11d48" stroke-width="2"/>
+          <circle cx="475" cy="95" r="7" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="475" y="122" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">بوليتو</text>
+          <text x="475" y="138" fill="#fda4af" font-size="10" text-anchor="middle">مستشفى بوليتو</text>
+          <text x="672" y="88" fill="#fda4af" font-size="12" font-weight="bold" text-anchor="middle">جزيرة بوليتو</text>
+          <circle cx="495" cy="215" r="36" fill="rgba(225,29,72,0.18)" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="495" cy="198" r="7" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="495" y="224" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ساندي شورز</text>
+          <text x="495" y="239" fill="#fde68a" font-size="10" text-anchor="middle">مستشفى ساندي</text>
+          <circle cx="445" cy="355" r="48" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="2.2"/>
+          <circle cx="445" cy="335" r="7" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="445" y="362" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">لوس سانتوس</text>
+          <text x="445" y="378" fill="#bfdbfe" font-size="10" text-anchor="middle">المستشفى المركزي</text>
+          <text x="842" y="382" fill="#a7f3d0" font-size="12" font-weight="bold" text-anchor="middle">جزيرة فرسان</text>
+          <g transform="translate(895, 58)">
+            <circle r="24" fill="rgba(15,23,42,0.8)" stroke="rgba(255,255,255,0.2)"/>
+            <text y="-8" fill="#e11d48" font-size="11" font-weight="bold" text-anchor="middle">N</text>
+            <path d="M 0 -5 L 4 8 L 0 5 L -4 8 Z" fill="#e11d48"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 'los_port',
+        localPath: 'maps/los-port.jpg',
+        title: 'ميناء لوس + التوسعات',
+        freq: 'موجة 13',
+        desc: 'منطقة الأرصفة التجارية، التوسعات الجنوبية، ومسارات دخول مركبات الإسعاف.',
+        fullWidth: false,
+        svg: `<svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-[#07111f]">
+          <defs>
+            <pattern id="gridPort1" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="560" height="320" fill="url(#gridPort1)"/>
+          <path d="M 40 45 L 520 45 L 520 155 L 395 155 L 395 255 L 255 255 L 255 155 L 175 155 L 175 235 L 70 235 L 70 155 L 40 155 Z" fill="#18263d" stroke="#3b82f6" stroke-width="2.2"/>
+          <rect x="85" y="70" width="110" height="45" rx="6" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+          <text x="140" y="97" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">ساحة الحاويات</text>
+          <rect x="275" y="170" width="100" height="65" rx="6" fill="rgba(59,130,246,0.22)" stroke="#60a5fa"/>
+          <text x="325" y="207" fill="#bfdbfe" font-size="11" font-weight="bold" text-anchor="middle">التوسعات</text>
+          <path d="M 280 20 L 280 140" stroke="#10b981" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="280" cy="140" r="8" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="280" y="34" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">مدخل الإسعاف الرئيسي</text>
+          <text x="455" y="105" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ميناء لوس</text>
+        </svg>`
+      },
+      {
+        id: 'paleto_port',
+        localPath: 'maps/paleto-port.jpg',
+        title: 'ميناء بوليتو',
+        freq: 'موجة 14',
+        desc: 'نقطة الإخلاء البحري الشمالية ورصيف القوارب التابع لمقاطعة بوليتو.',
+        fullWidth: false,
+        svg: `<svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-[#07111f]">
+          <defs>
+            <pattern id="gridPort2" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="560" height="320" fill="url(#gridPort2)"/>
+          <path d="M 35 265 Q 190 155 525 165 L 525 285 L 35 285 Z" fill="#18263d" stroke="#e11d48" stroke-width="2.2"/>
+          <rect x="235" y="75" width="26" height="115" rx="4" fill="#334155" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="248" cy="75" r="12" fill="rgba(225,29,72,0.3)" stroke="#e11d48" stroke-width="2"/>
+          <text x="248" y="52" fill="#fda4af" font-size="11" font-weight="bold" text-anchor="middle">نقطة الإخلاء البحري</text>
+          <circle cx="385" cy="215" r="10" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="385" y="242" fill="#a7f3d0" font-size="11" font-weight="bold" text-anchor="middle">تمركز الإسعاف</text>
+          <text x="155" y="242" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">ميناء بوليتو</text>
+        </svg>`
+      },
+      {
+        id: 'west_old_port',
+        localPath: 'maps/west-coast-old-port.jpg',
+        title: 'الميناء القديمة للساحل الغربي',
+        freq: 'موجة 14',
+        desc: 'الرصيف الغربي القديم ونقاط الوصول من الطريق الساحلي الغربي.',
+        fullWidth: false,
+        svg: `<svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-[#07111f]">
+          <defs>
+            <pattern id="gridPort3" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="560" height="320" fill="url(#gridPort3)"/>
+          <path d="M 210 25 L 530 25 L 530 295 L 185 295 Q 135 160 210 25 Z" fill="#18263d" stroke="#f59e0b" stroke-width="2.2"/>
+          <path d="M 330 25 Q 290 160 330 295" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.75"/>
+          <rect x="85" y="138" width="105" height="26" rx="5" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="235" cy="151" r="9" fill="#10b981" stroke="#fff" stroke-width="1.5"/>
+          <text x="137" y="125" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">الرصيف القديم</text>
+          <text x="415" y="155" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">الساحل الغربي</text>
+          <text x="415" y="176" fill="#cbd5e1" font-size="11" text-anchor="middle">الطريق السريع الغربي</text>
+        </svg>`
+      },
+      {
+        id: 'military_airport',
+        localPath: 'maps/military-airport.jpg',
+        title: 'مطار القاعدة العسكرية',
+        freq: 'تنسيق مسبق (موجة 10)',
+        desc: 'منطقة محظورة — يمنع الدخول إليها إلا بإذن عسكري وتنسيق مباشر عبر العمليات.',
+        fullWidth: false,
+        svg: `<svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-[#07111f]">
+          <defs>
+            <pattern id="gridMil" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="560" height="320" fill="url(#gridMil)"/>
+          <rect x="55" y="45" width="450" height="230" rx="18" fill="#18263d" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="8 5"/>
+          <rect x="90" y="148" width="380" height="28" rx="4" fill="#334155"/>
+          <line x1="105" y1="162" x2="455" y2="162" stroke="#f8fafc" stroke-width="2.5" stroke-dasharray="16 12"/>
+          <circle cx="435" cy="95" r="20" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+          <text x="435" y="101" fill="#a7f3d0" font-size="16" font-weight="bold" text-anchor="middle">H</text>
+          <circle cx="280" cy="275" r="9" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+          <text x="280" y="298" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">البوابة الرئيسية (نقطة التنسيق)</text>
+          <text x="235" y="102" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">مطار القاعدة العسكرية</text>
+          <text x="235" y="122" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">الدخول بإذن العمليات فقط</text>
+        </svg>`
+      }
+    ];
+
+    function openMapsDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+        const req = indexedDB.open(MAPS_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(MAPS_DB_STORE)) {
+            db.createObjectStore(MAPS_DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadUploadedMaps() {
+      try {
+        const db = await openMapsDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(MAPS_DB_STORE, 'readonly');
+          const store = tx.objectStore(MAPS_DB_STORE);
+          const cursorReq = store.openCursor();
+          cursorReq.onsuccess = (e) => {
+            const cursor = e.target.result;
+            if (cursor) {
+              if (uploadedMapObjectUrls[cursor.key]) {
+                URL.revokeObjectURL(uploadedMapObjectUrls[cursor.key]);
+              }
+              uploadedMapObjectUrls[cursor.key] = URL.createObjectURL(cursor.value);
+              cursor.continue();
+            } else {
+              resolve();
+            }
+          };
+          cursorReq.onerror = () => reject(cursorReq.error);
+        });
+      } catch (e) {}
+    }
+
+    async function handleMapFileUpload(mapId, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        if (uploadedMapObjectUrls[mapId]) {
+          URL.revokeObjectURL(uploadedMapObjectUrls[mapId]);
+        }
+        uploadedMapObjectUrls[mapId] = URL.createObjectURL(file);
+
+        const db = await openMapsDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(MAPS_DB_STORE, 'readwrite');
+          tx.objectStore(MAPS_DB_STORE).put(file, mapId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        renderMaps();
+        renderMapsManager();
+        showToast('تم رفع وحفظ صورة الخريطة بنجاح');
+      } catch (e) {
+        renderMaps();
+        showToast('تم عرض الصورة مؤقتاً في هذه الجلسة');
+      }
+    }
+
+    async function clearSingleUploadedMap(mapId) {
+      if (uploadedMapObjectUrls[mapId]) {
+        URL.revokeObjectURL(uploadedMapObjectUrls[mapId]);
+        delete uploadedMapObjectUrls[mapId];
+      }
+      try {
+        const db = await openMapsDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(MAPS_DB_STORE, 'readwrite');
+          tx.objectStore(MAPS_DB_STORE).delete(mapId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+      renderMaps();
+      renderMapsManager();
+      showToast('تمت إزالة الصورة المرفوعة');
+    }
+
+    function getCustomMaps() {
+      try {
+        return JSON.parse(localStorage.getItem(MAPS_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCustomMapUrl(mapId, url) {
+      const current = getCustomMaps();
+      const trimmed = url.trim();
+      if (trimmed) {
+        current[mapId] = trimmed;
+      } else {
+        delete current[mapId];
+      }
+      localStorage.setItem(MAPS_STORAGE_KEY, JSON.stringify(current));
+      renderMaps();
+    }
+
+    async function resetCustomMaps() {
+      localStorage.removeItem(MAPS_STORAGE_KEY);
+      Object.values(uploadedMapObjectUrls).forEach(u => URL.revokeObjectURL(u));
+      uploadedMapObjectUrls = {};
+      try {
+        const db = await openMapsDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(MAPS_DB_STORE, 'readwrite');
+          tx.objectStore(MAPS_DB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+      renderMapsManager();
+      renderMaps();
+      showToast('تمت استعادة الخرائط الافتراضية');
+    }
+
+    function toggleMapsManager() {
+      const box = document.getElementById('mapsManager');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        renderMapsManager();
+      }
+    }
+
+    function renderMapsManager() {
+      const custom = getCustomMaps();
+      document.getElementById('mapsManagerInputs').innerHTML = mapsData.map(m => {
+        const hasUploaded = Boolean(uploadedMapObjectUrls[m.id]);
+        return `
+        <div class="p-3 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 truncate">${m.title}</label>
+            <span class="text-[10px] font-mono text-slate-400 shrink-0" dir="ltr">${m.localPath}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex-1 text-center cursor-pointer px-3 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white text-xs font-extrabold transition-colors">
+              ${hasUploaded ? '✓ تم الرفع — تغيير الصورة' : '📁 رفع صورة من الجهاز'}
+              <input type="file" accept="image/*" class="hidden" onchange="handleMapFileUpload('${m.id}', this)" />
+            </label>
+            ${hasUploaded ? `<button type="button" onclick="clearSingleUploadedMap('${m.id}')" class="px-2.5 py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-bold transition-colors">حذف</button>` : ''}
+          </div>
+          <input type="url" dir="ltr" value="${(custom[m.id] || '').replace(/"/g, '&quot;')}" onchange="saveCustomMapUrl('${m.id}', this.value)" placeholder="أو الصق رابط صورة مباشر https://..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        </div>
+      `;
+      }).join('');
+    }
+
+    function handleMapImgError(imgEl, mapId) {
+      const m = mapsData.find(x => x.id === mapId);
+      if (m && imgEl && imgEl.parentNode) {
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = m.svg;
+        imgEl.replaceWith(wrapper.firstElementChild);
+      }
+    }
+
+    function getMapVisualHTML(m) {
+      const custom = getCustomMaps();
+      const src = uploadedMapObjectUrls[m.id] || custom[m.id] || m.localPath;
+      return `<img src="${src}" alt="${m.title}" class="w-full h-auto rounded-xl object-contain bg-[#07111f]" onerror="handleMapImgError(this, '${m.id}')" />`;
+    }
+
+    function renderMaps() {
+      const grid = document.getElementById('mapsGrid');
+      grid.innerHTML = mapsData.map((m, idx) => `
+        <div onclick="openLightbox(${idx})" class="glass-card rounded-2xl p-3.5 cursor-pointer group hover:border-rose-500/50 transition-all ${m.fullWidth ? 'md:col-span-2' : ''}">
+          <div class="overflow-hidden rounded-xl border border-white/10 group-hover:scale-[1.01] transition-transform">
+            ${getMapVisualHTML(m)}
+          </div>
+          <div class="pt-3 pb-1 px-1 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-extrabold dark:text-white text-slate-900">${m.title}</h4>
+              <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-[10px] font-extrabold shrink-0">${m.freq}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${m.desc}</p>
+              <span class="text-[11px] text-rose-500 font-bold shrink-0">تكبير ⤢</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openLightbox(idx) {
+      const m = mapsData[idx];
+      lightboxZoom = 1;
+      document.getElementById('lightboxTitle').textContent = `${m.title} — (${m.freq})`;
+      const content = document.getElementById('lightboxContent');
+      content.innerHTML = getMapVisualHTML(m);
+      content.style.transform = 'scale(1)';
+      document.getElementById('lightboxZoomLabel').textContent = '100%';
+      const lb = document.getElementById('mapLightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function zoomLightbox(delta) {
+      lightboxZoom = Math.min(2.5, Math.max(0.75, +(lightboxZoom + delta).toFixed(2)));
+      document.getElementById('lightboxContent').style.transform = `scale(${lightboxZoom})`;
+      document.getElementById('lightboxZoomLabel').textContent = `${Math.round(lightboxZoom * 100)}%`;
+    }
+
+    function resetLightboxZoom() {
+      lightboxZoom = 1;
+      document.getElementById('lightboxContent').style.transform = 'scale(1)';
+      document.getElementById('lightboxZoomLabel').textContent = '100%';
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('mapLightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 5. TAB 3: المخالفات (18 COMMON + 85 FULL + DISCORD GENERATOR)
+    // =========================================================================
+    const commonViolations = [
+      { id: 'c1', text: 'عدم التواجد في موجة الراديو أثناء الخدمة', fine: 300000 },
+      { id: 'c2', text: 'التأخر في الاستجابة للبلاغات والحالات الطارئة', fine: 300000 },
+      { id: 'c3', text: 'عدم تسجيل الدخول أو الخروج في دفتر الحضور', fine: 200000 },
+      { id: 'c4', text: 'القيادة المتهورة بمركبة الإسعاف بدون حالة طارئة', fine: 300000 },
+      { id: 'c5', text: 'استخدام السفتي في غير الحالات الطارئة', fine: 200000 },
+      { id: 'c6', text: 'عدم الالتزام بالزي الرسمي المعتمد للرتبة', fine: 200000 },
+      { id: 'c7', text: 'التحدث العشوائي أو المقاطعة في الراديو', fine: 200000 },
+      { id: 'c8', text: 'ترك مركبة الإسعاف في الشارع وعدم إرجاعها للكراج', fine: 300000 },
+      { id: 'c9', text: 'مباشرة حالة في موقع إطلاق نار قبل إعلان كود 4', fine: 500000 },
+      { id: 'c10', text: 'عدم احترام الزملاء أو المواطنين أثناء الخدمة', fine: 500000 },
+      { id: 'c11', text: 'التوقف عن العمل (AFK) أثناء استلام الخدمة بدون كود 7', fine: 300000 },
+      { id: 'c12', text: 'نقل مواطنين غير مصابين بمركبة الإسعاف', fine: 500000 },
+      { id: 'c13', text: 'التجول بالمركبة الشخصية أثناء الخدمة بدون إجازة', fine: 750000 },
+      { id: 'c14', text: 'عدم تنفيذ توجيهات العمليات أو المشرف الميداني', fine: 500000 },
+      { id: 'c15', text: 'التدخل في مهام الشرطة أو التحقيقات الميدانية', fine: 500000 },
+      { id: 'c16', text: 'إسعاف مصاب بدون تطبيق البروتوكول الطبي الكامل', fine: 300000 },
+      { id: 'c17', text: 'تجاوز صلاحيات الرتبة في الميدان أو الراديو', fine: 500000 },
+      { id: 'c18', text: 'حمل سلاح ناري أو أبيض أثناء الخدمة', fine: 1000000 }
+    ];
+
+    const allViolations = [
+      ...([
+        ['حمل أو استخدام سلاح ناري أثناء الخدمة أو خارجها', 'للجميع'],
+        ['المشاركة في أعمال إجرامية أو سرقات أثناء الانتساب للقطاع', 'للجميع'],
+        ['تسريب معلومات أو مستندات سرية خاصة بالهلال الأحمر', 'للجميع'],
+        ['التلاعب بسجلات الحضور أو تزوير التقارير الرسمية', 'للجميع'],
+        ['إهانة القيادات أو التلفظ بألفاظ نابية في الراديو العام', 'للجميع'],
+        ['استغلال الصلاحيات الإدارية لتحقيق مصالح شخصية', 'يطبق على المشرفين'],
+        ['ترقية مسعف بدون استيفاء الشروط النظامية عمداً', 'خاص بمسؤول الترقيات'],
+        ['بيع أو توزيع العدة الطبية لأشخاص خارج القطاع', 'للجميع'],
+        ['انتحال صفة قيادية أو مشرف ميداني بدون تكليف', 'للجميع'],
+        ['الاستقالة في رتبة متدرب قبل إتمام المدة النظامية', 'للجميع'],
+        ['تعمد دهس المواطنين أو تخريب الممتلكات بمركبة الإسعاف', 'للجميع'],
+        ['إفشاء ترددات الموجات السرية لجهات غير مخولة', 'للجميع'],
+        ['التحيز في منح الإجازات أو العقوبات بناءً على علاقات شخصية', 'يطبق على المشرفين'],
+        ['إخفاء مخالفات جسيمة عن الإشراف العام', 'يطبق على المشرفين'],
+        ['تعديل بيانات ملفات الترقيات بدون موافقة القيادة', 'خاص بمسؤول الترقيات'],
+        ['العمل بوظيفة أخرى أثناء الخدمة بدون إجازة معتمدة', 'للجميع'],
+        ['تكرار الإنذار النهائي وعدم الالتزام بالتوجيهات القيادية', 'للجميع']
+      ].map((v, i) => ({ id: i + 1, text: v[0], tier: '1000000', fine: 1000000, scope: v[1] }))),
+
+      ...([
+        ['التجول بالمركبة الشخصية أثناء ساعات الخدمة', 'للجميع'],
+        ['رفض مباشرة بلاغ طارئ بشكل متعمد بدون عذر', 'للجميع'],
+        ['مخالفة أوامر الإشراف العام في الحالات الحرجة', 'للجميع'],
+        ['إصدار قرار عقوبة بدون إثبات أو دليل واضح', 'يطبق على المشرفين'],
+        ['إهمال متابعة الميدان أثناء استلام مهام الإشراف', 'يطبق على المشرفين'],
+        ['تأخير رفع كشوفات الترقيات الأسبوعية بدون مبرر', 'خاص بمسؤول الترقيات'],
+        ['الدخول إلى مناطق محظورة أو قواعد عسكرية بدون تصريح', 'للجميع'],
+        ['إسعاف طرف واحد وتجاهل باقي المصابين بدافع التحيز', 'للجميع'],
+        ['إخراج مركبة غير مخصصة لرتبتك بدون إذن مسبق', 'للجميع'],
+        ['عدم الإبلاغ عن الحالة 70 عند التعرض لتهديد مباشر', 'للجميع'],
+        ['منح إجازة لمسعف لا يملك رصيد إجازات متاح', 'يطبق على المشرفين'],
+        ['سوء استخدام صلاحيات الديسكورد الإدارية', 'يطبق على المشرفين'],
+        ['اعتماد ترقية مسعف لديه إنذار فعال', 'خاص بمسؤول الترقيات'],
+        ['الجدال الحاد مع أفراد الشرطة في الميدان', 'للجميع'],
+        ['ترك المستشفى خالياً تماماً في أوقات الذروة بدون تنسيق', 'للجميع'],
+        ['التستر على مخالفة زميل في الميدان', 'للجميع'],
+        ['استخدام الطائرة الإسعافية بدون رخصة طيران معتمدة', 'للجميع']
+      ].map((v, i) => ({ id: i + 18, text: v[0], tier: '750000', fine: 750000, scope: v[1] }))),
+
+      ...([
+        ['مباشرة حالة في موقع إطلاق نار قبل إعلان كود 4', 'للجميع'],
+        ['نقل مواطنين غير مصابين بمركبة الإسعاف', 'للجميع'],
+        ['التدخل في مهام الشرطة أو التحقيقات الميدانية', 'للجميع'],
+        ['عدم تنفيذ توجيهات العمليات أو المشرف الميداني', 'للجميع'],
+        ['عدم احترام الزملاء أو المواطنين أثناء الخدمة', 'للجميع'],
+        ['تجاوز صلاحيات الرتبة في الميدان أو الراديو', 'للجميع'],
+        ['عدم رفع تقرير الإشراف الميداني بعد انتهاء المناوبة', 'يطبق على المشرفين'],
+        ['التقصير في تدريب المسعفين المتدربين الموكلين إليك', 'يطبق على المشرفين'],
+        ['خطأ في احتساب أيام الحضور أو التقارير أثناء الجرد', 'خاص بمسؤول الترقيات'],
+        ['إعطاء أدوية أو علاجات خاطئة للمصابين', 'للجميع'],
+        ['عدم الالتزام بحدود التغطية الجغرافية (لوس / بوليتو)', 'للجميع'],
+        ['إغلاق الراديو أثناء استلام حالة طارئة', 'للجميع'],
+        ['التأخر عن حضور الاجتماعات الإدارية بدون عذر', 'يطبق على المشرفين'],
+        ['تجاهل نداءات الاستغاثة المتكررة في الراديو', 'للجميع'],
+        ['عدم تحديث سجل الترقيات بعد اعتماد القرار', 'خاص بمسؤول الترقيات'],
+        ['إيقاف مركبة الإسعاف في منتصف الطريق وإعاقة السير', 'للجميع'],
+        ['التصوير أو البث المباشر لاجتماعات القطاع الداخلية', 'للجميع']
+      ].map((v, i) => ({ id: i + 35, text: v[0], tier: '500000', fine: 500000, scope: v[1] }))),
+
+      ...([
+        ['عدم التواجد في موجة الراديو أثناء الخدمة', 'للجميع'],
+        ['التأخر في الاستجابة للبلاغات والحالات الطارئة', 'للجميع'],
+        ['القيادة المتهورة بمركبة الإسعاف بدون حالة طارئة', 'للجميع'],
+        ['ترك مركبة الإسعاف في الشارع وعدم إرجاعها للكراج', 'للجميع'],
+        ['التوقف عن العمل (AFK) أثناء الخدمة بدون كود 7', 'للجميع'],
+        ['إسعاف مصاب بدون تطبيق البروتوكول الطبي الكامل', 'للجميع'],
+        ['عدم إعلان التوجيه عند استلام الوحدة في الراديو', 'للجميع'],
+        ['نسيان كتابة كود الوحدة في اسم الديسكورد أو الراديو', 'للجميع'],
+        ['تأخر المشرف في الرد على استفسارات المسعفين', 'يطبق على المشرفين'],
+        ['عدم متابعة دفتر الحضور للمناوبين في فترتك', 'يطبق على المشرفين'],
+        ['تأخر إشعار المسعف بنتيجة الترقية', 'خاص بمسؤول الترقيات'],
+        ['تغيير التردد بدون إبلاغ العمليات', 'للجميع'],
+        ['عدم صيانة أو تزويد مركبة الإسعاف بالوقود قبل إرجاعها', 'للجميع'],
+        ['تجاوز مدة الاستراحة (كود 7) المسموح بها', 'للجميع'],
+        ['الوقوف العشوائي أمام بوابة طوارئ المستشفى', 'للجميع'],
+        ['عدم حمل كامل العدة الطبية عند الخروج للميدان', 'للجميع'],
+        ['تقديم بلاغ غير دقيق للعمليات حول موقع الحالة', 'للجميع']
+      ].map((v, i) => ({ id: i + 52, text: v[0], tier: '300000', fine: 300000, scope: v[1] }))),
+
+      ...([
+        ['عدم تسجيل الدخول أو الخروج في دفتر الحضور', 'للجميع'],
+        ['استخدام السفتي في غير الحالات الطارئة', 'للجميع'],
+        ['عدم الالتزام بالزي الرسمي المعتمد للرتبة', 'للجميع'],
+        ['التحدث العشوائي أو المقاطعة في الراديو', 'للجميع'],
+        ['استخدام إكسسوارات غير رسمية مع زي الإسعاف', 'للجميع'],
+        ['عدم استخدام أكواد الحالات الصحيحة في الراديو', 'للجميع'],
+        ['نسيان إغلاق أبواب مركبة الإسعاف في المستشفى', 'للجميع'],
+        ['التأخر البسيط في تسليم التقرير اليومي', 'للجميع'],
+        ['عدم تنسيق جدول التغطية بين المشرفين', 'يطبق على المشرفين'],
+        ['إرسال رسائل غير متعلقة بالعمل في رومات التقارير', 'للجميع'],
+        ['عدم تحديث تاريخ آخر ترقية في ملف المسعف', 'خاص بمسؤول الترقيات'],
+        ['تعديل ألوان أو إضافات مركبة الإسعاف بشكل غير نظامي', 'للجميع'],
+        ['الحديث الجانبي داخل غرفة العمليات الميدانية', 'للجميع'],
+        ['عدم الرد على نداء التحقق الدوري في الراديو', 'للجميع'],
+        ['ترك المايك مفتوحاً بشكل مزعج في موجة الراديو', 'للجميع'],
+        ['عدم كتابة سبب الاستراحة عند طلب كود 7', 'للجميع'],
+        ['عدم ترتيب مركبات الإسعاف في مواقف المستشفى', 'للجميع']
+      ].map((v, i) => ({ id: i + 69, text: v[0], tier: '200000', fine: 200000, scope: v[1] })))
+    ];
+
+    let activeTierFilter = 'all';
+    let activeScopeFilter = 'all';
+    let selectedViolations = [];
+    let selectedApprover = 'field';
+
+    function renderCommonViolations() {
+      const q = document.getElementById('commonViolSearch').value.trim().toLowerCase();
+      const filtered = commonViolations.filter(v => !q || v.text.toLowerCase().includes(q));
+      document.getElementById('commonViolationsList').innerHTML = filtered.map((v, idx) => `
+        <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 flex flex-col justify-between gap-2.5">
+          <div class="text-xs font-bold leading-relaxed dark:text-slate-100 text-slate-800">
+            <span class="text-rose-500 font-black ml-1">#${idx + 1}</span> ${v.text}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/5">
+            <span class="text-[11px] font-bold text-amber-500">${formatNumber(v.fine)}</span>
+            <button onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-2.5 py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white text-[11px] font-extrabold transition-all">+ إضافة للقرار</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTierFilter(tier) {
+      activeTierFilter = tier;
+      document.querySelectorAll('.tier-btn').forEach(b => {
+        const active = b.dataset.tier === tier;
+        b.className = active
+          ? 'tier-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white transition-all'
+          : 'tier-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-rose-500/15 transition-all';
+      });
+      renderAllViolations();
+    }
+
+    function setScopeFilter(scope) {
+      activeScopeFilter = scope;
+      document.querySelectorAll('.scope-btn').forEach(b => {
+        const active = b.dataset.scope === scope;
+        b.className = active
+          ? 'scope-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white transition-all'
+          : 'scope-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-rose-500/15 transition-all';
+      });
+      renderAllViolations();
+    }
+
+    function renderAllViolations() {
+      const q = document.getElementById('allViolSearch').value.trim().toLowerCase();
+      const filtered = allViolations.filter(v => {
+        const matchTier = activeTierFilter === 'all' || v.tier === activeTierFilter;
+        const matchScope = activeScopeFilter === 'all' || v.scope === activeScopeFilter;
+        const matchQ = !q || v.text.toLowerCase().includes(q) || String(v.id).includes(q);
+        return matchTier && matchScope && matchQ;
+      });
+
+      document.getElementById('allViolationsCount').textContent = `عرض ${filtered.length} من أصل ${allViolations.length} مخالفة`;
+
+      document.getElementById('allViolationsList').innerHTML = filtered.map(v => {
+        const badgeColor = v.tier === '1000000' ? 'bg-red-500/20 text-red-400'
+          : v.tier === '750000' ? 'bg-orange-500/20 text-orange-400'
+          : v.tier === '500000' ? 'bg-amber-500/20 text-amber-400'
+          : 'bg-sky-500/20 text-sky-400';
+        return `
+          <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-bold leading-relaxed dark:text-slate-100 text-slate-800">
+                <span class="text-rose-500 font-black ml-1">${v.id}.</span> ${v.text}
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${badgeColor}">${v.tier === '1000000' ? 'فصل / 1M' : formatNumber(v.fine)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-black/5 dark:border-white/5">
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/5 text-slate-500 dark:text-slate-400 font-bold">${v.scope}</span>
+              <button onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-2.5 py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white text-[11px] font-extrabold transition-all">+ إضافة للقرار</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addViolationToDecision(text, fine) {
+      selectedViolations.push({ text, fine });
+      const total = selectedViolations.reduce((s, x) => s + x.fine, 0);
+      document.getElementById('decFine').value = total;
+      updateSelectedViolationsUI();
+      showToast('تمت إضافة المخالفة للقرار');
+    }
+
+    function addCustomReason() {
+      const inp = document.getElementById('customReasonInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      selectedViolations.push({ text: val, fine: 0 });
+      inp.value = '';
+      updateSelectedViolationsUI();
+    }
+
+    function removeSelectedViolation(idx) {
+      selectedViolations.splice(idx, 1);
+      updateSelectedViolationsUI();
+    }
+
+    function clearSelectedViolations() {
+      selectedViolations = [];
+      updateSelectedViolationsUI();
+    }
+
+    function updateSelectedViolationsUI() {
+      const container = document.getElementById('selectedReasonsContainer');
+      if (selectedViolations.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 italic p-2 rounded-lg bg-black/5 dark:bg-white/5">لم يتم اختيار أسباب بعد. اضغط «+ إضافة للقرار» من الأعلى أو أضف سبباً مخصصاً.</div>`;
+      } else {
+        container.innerHTML = selectedViolations.map((v, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs">
+            <span class="font-semibold">${v.text}</span>
+            <button onclick="removeSelectedViolation(${idx})" class="text-rose-500 font-black hover:text-rose-400 shrink-0">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const bar = document.getElementById('floatingViolBar');
+      if (selectedViolations.length > 0) {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+        document.getElementById('floatCount').textContent = selectedViolations.length;
+        const total = selectedViolations.reduce((s, x) => s + x.fine, 0);
+        document.getElementById('floatFine').textContent = `إجمالي الغرامة: ${formatNumber(total)}`;
+      } else {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+      }
+
+      updateDecisionPreview();
+    }
+
+    function scrollToGenerator() {
+      document.getElementById('decisionGenerator').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setApprover(type) {
+      selectedApprover = type;
+      const fBtn = document.getElementById('approverFieldBtn');
+      const gBtn = document.getElementById('approverGeneralBtn');
+      fBtn.className = type === 'field'
+        ? 'px-3 py-2.5 rounded-xl text-xs font-extrabold border border-rose-500 bg-rose-600 text-white transition-all'
+        : 'px-3 py-2.5 rounded-xl text-xs font-bold border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 transition-all';
+      gBtn.className = type === 'general'
+        ? 'px-3 py-2.5 rounded-xl text-xs font-extrabold border border-rose-500 bg-rose-600 text-white transition-all'
+        : 'px-3 py-2.5 rounded-xl text-xs font-bold border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 transition-all';
+      updateDecisionPreview();
+    }
+
+    function applyDecisionTemplate(tpl) {
+      if (tpl === 'warn1') {
+        document.getElementById('decPenalty').value = 'إنذار أول + غرامة مالية';
+        document.getElementById('decFine').value = 300000;
+      } else if (tpl === 'warn2') {
+        document.getElementById('decPenalty').value = 'إنذار ثاني + غرامة مالية';
+        document.getElementById('decFine').value = 600000;
+      } else if (tpl === 'final') {
+        document.getElementById('decPenalty').value = 'إنذار نهائي + غرامة مالية';
+        document.getElementById('decFine').value = 1000000;
+      } else {
+        document.getElementById('decPenalty').value = 'فصل نهائي من قطاع الهلال الأحمر';
+        document.getElementById('decFine').value = 1000000;
+      }
+      updateDecisionPreview();
+    }
+
+    function setQuickFine(val) {
+      document.getElementById('decFine').value = val;
+      updateDecisionPreview();
+    }
+
+    function toggleRoleIdsEditor() {
+      document.getElementById('roleIdsEditor').classList.toggle('hidden');
+    }
+
+    function updateDecisionPreview() {
+      const uid = document.getElementById('decUserId').value.trim();
+      const userMention = uid ? `<@${uid}>` : '<@ID_المسعف>';
+      const penalty = document.getElementById('decPenalty').value.trim() || 'إنذار';
+      const deadline = document.getElementById('decDeadline').value.trim();
+      const fine = Number(document.getElementById('decFine').value || 0);
+      const fieldId = document.getElementById('fieldRoleId').value.trim() || '1071933366934458489';
+      const generalId = document.getElementById('generalRoleId').value.trim() || '1164572574391476264';
+      const approverTag = selectedApprover === 'field'
+        ? `إشراف ميداني <@&${fieldId}>`
+        : `إشراف عام <@&${generalId}>`;
+      const reasons = selectedViolations.length > 0
+        ? selectedViolations.map((v, i) => `${i + 1}. ${v.text}`).join('\n')
+        : '— لم يتم تحديد أسباب —';
+
+      const lines = [
+        '**قرار إداري — الهلال الأحمر (مقاطعة بوليتو)**',
+        '━━━━━━━━━━━━━━━━━━',
+        `**المسعف:** ${userMention}`,
+        `**القرار / العقوبة:** ${penalty}`,
+        `**الغرامة المالية:** ${formatNumber(fine)}`
+      ];
+      if (deadline) {
+        lines.push(`**المهلة:** ${deadline}`);
+      }
+      lines.push(
+        `**الأسباب:**\n${reasons}`,
+        '━━━━━━━━━━━━━━━━━━',
+        `**معتمد القرار:** ${approverTag}`
+      );
+
+      document.getElementById('decisionPreview').textContent = lines.join('\n');
+    }
+
+    function copyDecisionText() {
+      copyText(document.getElementById('decisionPreview').textContent, 'تم نسخ قرار المخالفة للديسكورد');
+    }
+
+    // =========================================================================
+    // 6. TAB 4: رصد الحضور (DISCORD SEARCH + LOG ANALYZER)
+    // =========================================================================
+    let activeRoleTab = 'paramedic';
+
+    function switchAttendanceTab(tab) {
+      document.querySelectorAll('.att-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('att-panel-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.att-tab-btn').forEach(b => {
+        const active = b.dataset.attTab === tab;
+        b.className = active
+          ? 'att-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white shadow-md shadow-rose-900/30 transition-all'
+          : 'att-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 transition-all';
+      });
+    }
+
+    function toggleRoomsEditor() {
+      document.getElementById('roomsEditor').classList.toggle('hidden');
+    }
+
+    function switchRoleTab(role) {
+      activeRoleTab = role;
+      document.querySelectorAll('.role-tab-btn').forEach(b => {
+        const active = b.dataset.roleTab === role;
+        b.className = active
+          ? 'role-tab-btn py-2 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm transition-all'
+          : 'role-tab-btn py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 transition-all';
+      });
+      document.getElementById('reportsCalcBox').classList.toggle('hidden', role !== 'paramedic');
+      updateDiscordSearchQueries();
+    }
+
+    function updateDiscordSearchQueries() {
+      const uid = document.getElementById('attUserId').value.trim() || 'USER_ID';
+      const date = document.getElementById('attLastPromo').value || '2026-12-01';
+      const rOps = document.getElementById('roomOps').value.trim() || 'تقارير-العمليات';
+      const rDep = document.getElementById('roomDeputy').value.trim() || 'تقارير-النائب';
+      const rAtt = document.getElementById('roomAttendance').value.trim() || 'دفتر-الحضور';
+      const rSup = document.getElementById('roomSupervision').value.trim() || 'تقارير-الإشراف';
+      const rBot = document.getElementById('roomBot').value.trim() || 'ساعات-البوت';
+      const rCert = document.getElementById('roomCertified').value.trim() || 'دفتر-حضور-المعتمد';
+
+      let items = [];
+      if (activeRoleTab === 'paramedic') {
+        items = [
+          { label: 'تقارير العمليات', cmd: `mentions: ${uid} in: ${rOps} after: ${date}` },
+          { label: 'تقارير النائب', cmd: `from: ${uid} in: ${rDep} after: ${date}` },
+          { label: 'تواجد الأيام', cmd: `from: ${uid} in: ${rAtt} after: ${date}` }
+        ];
+      } else if (activeRoleTab === 'supervisor') {
+        items = [
+          { label: 'تقارير الإشراف', cmd: `from: ${uid} in: ${rSup} after: ${date}` },
+          { label: 'ساعات البوت', cmd: `mentions: ${uid} in: ${rBot} after: ${date}` }
+        ];
+      } else if (activeRoleTab === 'certified') {
+        items = [
+          { label: 'دفتر حضور المعتمد', cmd: `from: ${uid} in: ${rCert} after: ${date}` },
+          { label: 'تقارير الإشراف', cmd: `from: ${uid} in: ${rSup} after: ${date}` }
+        ];
+      } else {
+        items = [
+          { label: 'تواجد الأيام', cmd: `from: ${uid} in: ${rAtt} after: ${date}` },
+          { label: 'ساعات البوت', cmd: `mentions: ${uid} in: ${rBot} after: ${date}` }
+        ];
+      }
+
+      document.getElementById('discordCommandsContainer').innerHTML = items.map(it => `
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold text-rose-500">${it.label}</div>
+          <div class="flex items-center gap-2">
+            <input readonly value="${it.cmd}" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+            <button onclick="copyText('${it.cmd.replace(/'/g, "\\'")}', 'تم نسخ أمر البحث')" class="px-4 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors shrink-0">نسخ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function calcTotalReports() {
+      const d = Number(document.getElementById('deputyCount').value || 0);
+      const o = Number(document.getElementById('opsCount').value || 0);
+      const opsHalf = o / 2;
+      const total = d + opsHalf;
+      const formattedTotal = Number.isInteger(total) ? total : Number(total.toFixed(2));
+      const formattedHalf = Number.isInteger(opsHalf) ? opsHalf : Number(opsHalf.toFixed(2));
+      document.getElementById('totalReportsResult').textContent = formattedTotal;
+      document.getElementById('totalReportsBreakdown').textContent = `${d} + (${o} ÷ 2 = ${formattedHalf}) = ${formattedTotal}`;
+    }
+
+    const MIN_MINUTES_PER_DAY = 60;
+    const MAX_SESSION_HOURS = 16;
+
+    function formatDateYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTime12(d) {
+      let h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${m} ${period}`;
+    }
+
+    function formatDurationAr(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h} س ${m} د`;
+      if (h > 0) return `${h} س`;
+      return `${m} د`;
+    }
+
+    const TIME = String.raw`(\d{1,2}):(\d{2})\s*([AaPp][Mm]|ص|م)?`;
+    const HEADER = new RegExp(String.raw`[—–-]\s*(?:(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{1,2}-\d{1,2}),?\s*|(Yesterday at|Today at|أمس|اليوم)\s*(?:الساعة\s*)?)?` + TIME + String.raw`\s*$`, "i");
+    const COMPACT = new RegExp(String.raw`^\[\s*` + TIME + String.raw`\s*\]`);
+    const INLINE_DATE_TIME = new RegExp(String.raw`(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{1,2}-\d{1,2})[,\s]+` + TIME, "i");
+
+    function makeDate(fullDate, word, h, m, ap, now) {
+      let d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (fullDate) {
+        if (fullDate.includes('-')) {
+          const [year, month, day] = fullDate.split('-').map(Number);
+          d = new Date(year, month - 1, day);
+        } else {
+          let [month, day, year] = fullDate.split('/').map(Number);
+          if (year < 100) year += 2000;
+          d = new Date(year, month - 1, day);
+        }
+      } else if (word && /yesterday|أمس/i.test(word)) {
+        d.setDate(d.getDate() - 1);
+      }
+      h = Number(h);
+      if (ap) {
+        const pm = /pm|م/i.test(ap);
+        h = (h % 12) + (pm ? 12 : 0);
+      }
+      d.setHours(h, Number(m), 0, 0);
+      return d;
+    }
+
+    function parseLog(text, now = new Date()) {
+      const events = [];
+      let current = null;
+      let lastDay = null;
+
+      for (let line of text.split(/\r?\n/)) {
+        line = line.replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, '').trim();
+        if (!line) continue;
+
+        let m;
+        if ((m = line.match(HEADER))) {
+          current = makeDate(m[1], m[2], m[3], m[4], m[5], now);
+          lastDay = current;
+          continue;
+        }
+        if ((m = line.match(COMPACT))) {
+          current = makeDate(null, null, m[1], m[2], m[3], lastDay || now);
+        } else if ((m = line.match(INLINE_DATE_TIME))) {
+          current = makeDate(m[1], null, m[2], m[3], m[4], now);
+          lastDay = current;
+        }
+
+        const type = /تسجيل\s*(ال)?دخول|\b(دخول|login)\b/i.test(line) ? 'in'
+                   : /تسجيل\s*(ال)?خروج|\b(خروج|logout)\b/i.test(line) ? 'out' : null;
+        if (type && current) {
+          events.push({ type, time: current });
+        }
+      }
+      return events.sort((a, b) => a.time - b.time);
+    }
+
+    function loadSampleLogs(scope) {
+      const sample = [
+        '[MB7] محمد الدرعاوي — 12/22/2026 4:17 PM',
+        'تسجيل دخول',
+        '[MB7] محمد الدرعاوي — 12/22/2026 6:46 PM',
+        'تسجيل خروج',
+        '[MB7] محمد الدرعاوي — 12/17/2026 8:17 PM',
+        'تسجيل دخول',
+        '[MB7] محمد الدرعاوي — 12/17/2026 11:52 PM',
+        'تسجيل خروج'
+      ].join('\n');
+      document.getElementById('logsInput-' + scope).value = sample;
+      analyzeLogs(scope);
+    }
+
+    function analyzeLogs(scope) {
+      const raw = document.getElementById('logsInput-' + scope).value.trim();
+      const out = document.getElementById('logsResult-' + scope);
+      if (!raw) {
+        showToast('يرجى لصق سجلات الدخول والخروج أولاً');
+        return;
+      }
+
+      const events = parseLog(raw);
+      if (events.length === 0) {
+        showToast('لم يتم العثور على سجلات دخول وخروج صالحة');
+        return;
+      }
+
+      const MAX_SESSION_MINS = MAX_SESSION_HOURS * 60;
+      const shifts = [];
+      const uncountedReasons = [];
+      let currentIn = null;
+
+      for (const ev of events) {
+        if (ev.type === 'in') {
+          if (currentIn) {
+            uncountedReasons.push({
+              date: formatDateYMD(currentIn),
+              reason: `تسجيل دخول (${formatTime12(currentIn)}) بدون تسجيل خروج مطابق`
+            });
+          }
+          currentIn = ev.time;
+        } else if (ev.type === 'out') {
+          if (!currentIn) {
+            uncountedReasons.push({
+              date: formatDateYMD(ev.time),
+              reason: `تسجيل خروج (${formatTime12(ev.time)}) بدون تسجيل دخول مسبق`
+            });
+            continue;
+          }
+          let diffMins = (ev.time - currentIn) / 60000;
+          if (diffMins < 0) diffMins += 24 * 60;
+
+          if (diffMins > MAX_SESSION_MINS) {
+            uncountedReasons.push({
+              date: formatDateYMD(currentIn),
+              reason: `تجاوزت الجلسة الحد الأقصى المسموح (${MAX_SESSION_HOURS} ساعة) — المدة المسجلة: ${formatDurationAr(diffMins)}`
+            });
+          } else if (diffMins > 0) {
+            shifts.push({
+              date: formatDateYMD(currentIn),
+              inTime: currentIn,
+              outTime: ev.time,
+              mins: Math.round(diffMins)
+            });
+          }
+          currentIn = null;
+        }
+      }
+
+      if (currentIn) {
+        uncountedReasons.push({
+          date: formatDateYMD(currentIn),
+          reason: `تسجيل دخول (${formatTime12(currentIn)}) بدون تسجيل خروج حتى الآن`
+        });
+      }
+
+      const dayTotals = {};
+      let totalMins = 0;
+      shifts.forEach(s => {
+        totalMins += s.mins;
+        dayTotals[s.date] = (dayTotals[s.date] || 0) + s.mins;
+      });
+
+      let countedDays = 0;
+      Object.entries(dayTotals).forEach(([date, mins]) => {
+        if (mins >= MIN_MINUTES_PER_DAY) {
+          countedDays++;
+        } else {
+          uncountedReasons.push({
+            date,
+            reason: `إجمالي التواجد في هذا اليوم أقل من ساعة (${formatDurationAr(mins)})`
+          });
+        }
+      });
+
+      const summaryText = [
+        '**ملخص رصد الحضور — الهلال الأحمر (بوليتو)**',
+        `• إجمالي الساعات: **${formatDurationAr(totalMins)}**`,
+        `• إجمالي أيام الحضور المحتسبة (ساعة+): **${countedDays} يوم**`,
+        `• عدد المناوبات المكتملة: **${shifts.length}**`
+      ].join('\n');
+
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الساعات</div>
+            <div class="text-2xl font-black text-emerald-500 mt-1">${formatDurationAr(totalMins)}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي أيام الحضور (ساعة+)</div>
+            <div class="text-2xl font-black text-rose-500 mt-1">${countedDays} يوم</div>
+          </div>
+        </div>
+
+        ${uncountedReasons.length > 0 ? `
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <div class="text-xs font-extrabold text-amber-500">الأيام / الجلسات التي لم يتم احتسابها والسبب (${uncountedReasons.length}):</div>
+            <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
+              ${uncountedReasons.map(u => `
+                <li class="flex items-start gap-2">
+                  <span class="font-mono font-bold text-amber-500 shrink-0">${u.date}:</span>
+                  <span>${u.reason}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        ` : ''}
+
+        <div class="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+          <table class="w-full text-right text-xs border-collapse">
+            <thead>
+              <tr class="bg-black/10 dark:bg-white/5 text-slate-600 dark:text-slate-300">
+                <th class="p-3">#</th>
+                <th class="p-3">التاريخ</th>
+                <th class="p-3">تسجيل الدخول</th>
+                <th class="p-3">تسجيل الخروج</th>
+                <th class="p-3">المدة</th>
+                <th class="p-3">الحالة</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/5 dark:divide-white/5">
+              ${shifts.map((s, i) => `
+                <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+                  <td class="p-3 font-bold">${i + 1}</td>
+                  <td class="p-3 font-mono">${s.date}</td>
+                  <td class="p-3 font-mono">${formatTime12(s.inTime)}</td>
+                  <td class="p-3 font-mono">${formatTime12(s.outTime)}</td>
+                  <td class="p-3 font-bold">${formatDurationAr(s.mins)}</td>
+                  <td class="p-3">
+                    ${s.mins >= MIN_MINUTES_PER_DAY
+                      ? '<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 font-extrabold text-[11px]">محتسب</span>'
+                      : '<span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-500 font-extrabold text-[11px]">أقل من ساعة</span>'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="copyText(\`${summaryText.replace(/`/g, '\\`')}\`, 'تم نسخ ملخص التحليل للديسكورد')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors">
+          نسخ ملخص التحليل للديسكورد
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    window.onload = async function () {
+      switchMainTab('docs');
+      renderDocs();
+      await loadUploadedMaps();
+      renderMaps();
+      renderCommonViolations();
+      setTierFilter('all');
+      setScopeFilter('all');
+      setApprover('field');
+      updateSelectedViolationsUI();
+      switchAttendanceTab('basic');
+      switchRoleTab('paramedic');
+      calcTotalReports();
+    };
+  </script>
+</body>
+</html>
