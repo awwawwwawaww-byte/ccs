@@ -1545,7 +1545,7 @@
     const mapsData = [
       {
         id: 'full_map',
-        localPath: 'maps/full-map.png',
+        localPath: 'maps/full-map.jpg',
         title: 'الخريطة كاملة (لوس + جزيرة فرسان + ساندي + بوليتو + جزيرة بوليتو)',
         freq: 'موجة 13 + 14',
         desc: 'نظرة شاملة على كامل نطاق التغطية الإسعافية والطرق السريعة الرابطة بين الشمال والجنوب.',
@@ -1595,7 +1595,7 @@
       },
       {
         id: 'los_port',
-        localPath: 'maps/los-port.png',
+        localPath: 'maps/los-port.jpg',
         title: 'ميناء لوس + التوسعات',
         freq: 'موجة 13',
         desc: 'منطقة الأرصفة التجارية، التوسعات الجنوبية، ومسارات دخول مركبات الإسعاف.',
@@ -1620,7 +1620,7 @@
       },
       {
         id: 'paleto_port',
-        localPath: 'maps/paleto-port.png',
+        localPath: 'maps/paleto-port.jpg',
         title: 'ميناء بوليتو',
         freq: 'موجة 14',
         desc: 'نقطة الإخلاء البحري الشمالية ورصيف القوارب التابع لمقاطعة بوليتو.',
@@ -1643,7 +1643,7 @@
       },
       {
         id: 'west_old_port',
-        localPath: 'maps/west-old-port.png',
+        localPath: 'maps/west-coast-old-port.jpg',
         title: 'الميناء القديمة للساحل الغربي',
         freq: 'موجة 14',
         desc: 'الرصيف الغربي القديم ونقاط الوصول من الطريق الساحلي الغربي.',
@@ -1666,7 +1666,7 @@
       },
       {
         id: 'military_airport',
-        localPath: 'maps/military-airport.png',
+        localPath: 'maps/military-airport.jpg',
         title: 'مطار القاعدة العسكرية',
         freq: 'تنسيق مسبق (موجة 10)',
         desc: 'منطقة محظورة — يمنع الدخول إليها إلا بإذن عسكري وتنسيق مباشر عبر العمليات.',
@@ -1855,7 +1855,7 @@
     function getMapVisualHTML(m) {
       const custom = getCustomMaps();
       const src = uploadedMapObjectUrls[m.id] || custom[m.id] || m.localPath;
-      return `<img src="${src}" alt="${m.title}" class="w-full h-auto rounded-xl object-contain bg-[#07111f]" onerror="handleMapImgError(this, '${m.id}')" />`;
+      return `<img src="${src}" alt="${m.title}" loading="lazy" decoding="async" class="w-full h-auto rounded-xl object-contain bg-[#07111f]" onerror="handleMapImgError(this, '${m.id}')" />`;
     }
 
     function renderMaps() {
