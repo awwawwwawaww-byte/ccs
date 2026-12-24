@@ -12,6 +12,8 @@
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -114,6 +116,8 @@
       <!-- Main Navigation -->
       <nav class="hidden md:flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl border border-black/5 dark:border-white/5">
         <button onclick="switchMainTab('docs')" data-nav="docs" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">المستندات</button>
+        <button onclick="switchMainTab('monitor')" data-nav="monitor" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">متابعة المباشرة</button>
+        <button onclick="switchMainTab('courses')" data-nav="courses" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">نتائج الدورة</button>
         <button onclick="switchMainTab('maps')" data-nav="maps" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">الخرائط</button>
         <button onclick="switchMainTab('violations')" data-nav="violations" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">المخالفات</button>
         <button onclick="switchMainTab('attendance')" data-nav="attendance" class="nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all">رصد الحضور</button>
@@ -133,6 +137,8 @@
     <!-- Mobile Navigation -->
     <div class="md:hidden border-t border-black/5 dark:border-white/5 px-3 py-2 flex items-center justify-between gap-1 overflow-x-auto">
       <button onclick="switchMainTab('docs')" data-nav="docs" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">المستندات</button>
+      <button onclick="switchMainTab('monitor')" data-nav="monitor" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">متابعة المباشرة</button>
+      <button onclick="switchMainTab('courses')" data-nav="courses" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">نتائج الدورة</button>
       <button onclick="switchMainTab('maps')" data-nav="maps" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">الخرائط</button>
       <button onclick="switchMainTab('violations')" data-nav="violations" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">المخالفات</button>
       <button onclick="switchMainTab('attendance')" data-nav="attendance" class="nav-btn flex-1 text-center px-2.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all">رصد الحضور</button>
@@ -205,6 +211,427 @@
     </section>
 
     <!-- ========================================================= -->
+    <!-- TAB 1B: نظام متابعة المباشرة السحابي (MONITOR)            -->
+    <!-- ========================================================= -->
+    <section id="tab-monitor" class="tab-panel hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-rose-600 text-center space-y-1">
+        <h3 class="text-xl sm:text-2xl font-black dark:text-white text-slate-900">نظام مراقبة المباشرة | الهلال الأحمر</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">بوابة المراقبة والتحكم في دفاتر الحضور السحابية</p>
+      </div>
+
+      <!-- شاشة تسجيل الدخول -->
+      <div id="monLoginSection" class="glass-card rounded-2xl p-5 sm:p-6 max-w-md mx-auto space-y-4">
+        <h4 class="text-base font-extrabold dark:text-white text-slate-900 border-r-4 border-rose-600 pr-3">تسجيل الدخول للنظام</h4>
+        <div id="monLoginAlert" class="hidden p-3 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line"></div>
+
+        <form id="monLoginForm" class="space-y-3.5">
+          <div>
+            <label for="monLoginUser" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">اسم المستخدم (كود المسعف)</label>
+            <input type="text" id="monLoginUser" placeholder="مثال: admin أو H-101" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div>
+            <label for="monLoginPass" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">كلمة المرور</label>
+            <input type="password" id="monLoginPass" placeholder="••••••••" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <button type="submit" id="monLoginBtn" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all disabled:opacity-60">
+            دخول النظام
+          </button>
+        </form>
+      </div>
+
+      <!-- لوحة تحكم الأدمن -->
+      <div id="monAdminSection" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-sm font-bold dark:text-slate-200 text-slate-700">مرحباً، <strong class="text-rose-500">المسؤول (الأدمن)</strong></div>
+          <button type="button" onclick="monLogout()" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors">خروج</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <h4 id="monFormTitle" class="text-base font-extrabold dark:text-white text-slate-900 border-r-4 border-rose-600 pr-3">إنشاء حساب عضو جديد سحابياً</h4>
+          <div id="monAdminAlert" class="hidden p-3 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line"></div>
+
+          <form id="monMemberForm" class="space-y-4">
+            <input type="hidden" id="monEditId" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div>
+                <label for="monMemberUser" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">اسم المستخدم (كود العضو)</label>
+                <input type="text" id="monMemberUser" placeholder="مثال: H-105" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+              <div>
+                <label for="monMemberPass" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">كلمة المرور</label>
+                <input type="text" id="monMemberPass" placeholder="أدخل كلمة المرور" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+              <div>
+                <label for="monShiftStart" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">بداية النوبة المسموحة 🟢</label>
+                <input type="datetime-local" id="monShiftStart" required class="w-full px-3 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+              <div>
+                <label for="monShiftEnd" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">نهاية النوبة المسموحة 🔴</label>
+                <input type="datetime-local" id="monShiftEnd" required class="w-full px-3 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button type="submit" id="monSaveMemberBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-rose-900/25 transition-all disabled:opacity-60">
+                إضافة العضو وتحديد الصلاحية سحابياً
+              </button>
+              <button type="button" id="monCancelEditBtn" onclick="monResetMemberForm()" class="hidden px-4 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-xs sm:text-sm font-bold transition-colors">
+                إلغاء التعديل والعودة للإضافة
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="text-base font-extrabold dark:text-white text-slate-900 border-r-4 border-rose-600 pr-3">قائمة الأعضاء المسجلين في السحابة والتحكم بها</h4>
+            <button type="button" onclick="monLoadMembers()" class="px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 text-xs font-bold transition-colors">↻ تحديث القائمة</button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+            <table class="w-full text-right text-xs sm:text-sm border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-black/10 dark:bg-white/5 text-slate-500 dark:text-slate-300">
+                  <th class="p-3 font-extrabold">اسم العضو</th>
+                  <th class="p-3 font-extrabold">كلمة المرور 🔐</th>
+                  <th class="p-3 font-extrabold">بداية صلاحية النوبة 📅🟢</th>
+                  <th class="p-3 font-extrabold">نهاية صلاحية النوبة 📅🔴</th>
+                  <th class="p-3 font-extrabold">الحالة</th>
+                  <th class="p-3 font-extrabold">التحكم والإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="monMembersTableBody" class="divide-y divide-black/5 dark:divide-white/5">
+                <tr><td colspan="6" class="p-4 text-center text-slate-400">جاري جلب قائمة الأعضاء من السيرفر السحابي...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- لوحة المسعف -->
+      <div id="monMemberSection" class="hidden space-y-5">
+        <div class="glass-card rounded-2xl px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-sm font-bold dark:text-slate-200 text-slate-700">مرحباً بالمسعف: <strong id="monCurrentMemberName" class="text-rose-500"></strong></div>
+          <button type="button" onclick="monLogout()" class="px-4 py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors">خروج</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <h4 class="text-base font-extrabold dark:text-white text-slate-900 border-r-4 border-rose-600 pr-3">تحليل بيانات المباشرة</h4>
+          <div>
+            <label for="monLogInput" class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">الصق سجل الحضور والانصراف (الديسكورد أو دفتر المباشرة)</label>
+            <textarea id="monLogInput" rows="7" placeholder="الصق سجل الديسكورد هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="monAnalyzeData()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-rose-900/25 transition-all">تحليل البيانات الآن</button>
+            <button type="button" id="monToggleDetailsBtn" onclick="monToggleDetailsTable()" class="hidden px-4 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-xs sm:text-sm font-bold transition-colors">
+              عرض تفاصيل السجل
+            </button>
+          </div>
+
+          <div id="monAnalysisResult" class="hidden space-y-4 pt-2">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+                <div class="text-xs font-bold text-slate-500 dark:text-slate-400">عمليات الدخول</div>
+                <div id="monStatIn" class="text-2xl font-black text-rose-500 mt-1">0</div>
+              </div>
+              <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+                <div class="text-xs font-bold text-slate-500 dark:text-slate-400">عمليات الخروج</div>
+                <div id="monStatOut" class="text-2xl font-black text-rose-500 mt-1">0</div>
+              </div>
+              <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+                <div class="text-xs font-bold text-slate-500 dark:text-slate-400">الأيام المكتملة (ساعة فأكثر)</div>
+                <div id="monStatDays" class="text-2xl font-black text-rose-500 mt-1">0 يوم</div>
+                <div id="monStatDaysSub" class="text-[11px] text-slate-400 mt-1"></div>
+              </div>
+              <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
+                <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الساعات المكتملة</div>
+                <div id="monStatHours" class="text-xl sm:text-2xl font-black text-rose-500 mt-1">0 ساعة</div>
+              </div>
+            </div>
+
+            <div id="monDetailsTableWrap" class="hidden overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+              <table class="w-full text-right text-xs sm:text-sm border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="bg-black/10 dark:bg-white/5 text-slate-500 dark:text-slate-300">
+                    <th class="p-3">#</th>
+                    <th class="p-3">التاريخ</th>
+                    <th class="p-3">النوع</th>
+                    <th class="p-3">الوقت</th>
+                    <th class="p-3">المدة / الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="monAnalysisTableBody" class="divide-y divide-black/5 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1C: نتائج الدورة والبرقيات (COURSES)                  -->
+    <!-- ========================================================= -->
+    <section id="tab-courses" class="tab-panel hidden space-y-5">
+      <!-- Header Banner -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border-t-4 border-t-rose-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h3 class="text-xl sm:text-2xl font-black dark:text-white text-slate-900">نتائج الدورة والبرقية</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">فرز تلقائي لنتائج المتدربين وتوليد برقيات الديسكورد بدقة</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-extrabold self-start sm:self-center">
+          تطوير: المسعف / محمد الصواف
+        </span>
+      </div>
+
+      <!-- Input Card -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <!-- Date Input Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/10 dark:border-white/10">
+          <label for="crsCourseDate" class="text-sm font-extrabold dark:text-slate-200 text-slate-700 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+              <line x1="16" x2="16" y1="2" y2="6" />
+              <line x1="8" x2="8" y1="2" y2="6" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            التاريخ (يقرأ تلقائياً من الجهاز):
+          </label>
+          <input
+            type="date"
+            id="crsCourseDate"
+            class="w-full sm:w-56 px-4 py-2.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500/60"
+          />
+        </div>
+
+        <!-- Data Textarea -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="crsRawDataInput" class="text-sm font-extrabold dark:text-slate-200 text-slate-700">
+              الصق البيانات هنا:
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                id="crsFillSampleBtn"
+                type="button"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-rose-500/15 border border-black/10 dark:border-white/10 transition-colors"
+              >
+                تعبئة بيانات تجريبية
+              </button>
+              <button
+                id="crsClearBtn"
+                type="button"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-500 hover:text-white transition-colors"
+              >
+                مسح
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="crsRawDataInput"
+            rows="7"
+            placeholder="الصق البيانات المنسوخة من Google Sheets أو Excel أو نماذج الديسكورد هنا...&#10;مثال:&#10;أحمد العتيبي | E-101	9/10	845920183746291840&#10;سعد القحطاني | E-102	ناجح	712345678901234567&#10;خالد الشمري | E-103	راسب	912345678901234567"
+            class="w-full p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+          <button
+            id="crsProcessBtn"
+            type="button"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="m9 15 2 2 4-4" />
+            </svg>
+            استخراج النتائج والبرقية
+          </button>
+
+          <button
+            id="crsCopyResultBtn"
+            type="button"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white font-extrabold text-sm transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            نسخ النتيجة
+          </button>
+        </div>
+      </div>
+
+      <!-- Statistics Dashboard (4 Cards) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">إجمالي المتقدمين</span>
+            <span class="w-8 h-8 rounded-lg bg-black/5 dark:bg-white/10 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+          </div>
+          <p id="crsStatTotal" class="text-2xl sm:text-3xl font-black dark:text-white text-slate-900 mt-3">0</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">عدد الناجحين</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+          </div>
+          <p id="crsStatPassed" class="text-2xl sm:text-3xl font-black text-emerald-500 mt-3">0</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-rose-500/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">عدد الراسبين</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" x2="6" y1="6" y2="18" />
+                <line x1="6" x2="18" y1="6" y2="18" />
+              </svg>
+            </span>
+          </div>
+          <p id="crsStatFailed" class="text-2xl sm:text-3xl font-black text-rose-500 mt-3">0</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-amber-500/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">بدون ID / غير واقعي</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <line x1="12" x2="12" y1="9" y2="13" />
+                <line x1="12" x2="12.01" y1="17" y2="17" />
+              </svg>
+            </span>
+          </div>
+          <p id="crsStatInvalid" class="text-2xl sm:text-3xl font-black text-amber-500 mt-3">0</p>
+        </div>
+      </div>
+
+      <!-- Results Tabs Section -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <!-- Sub-Tab Navigation -->
+        <div class="flex flex-wrap border-b border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/25 px-2 pt-2 gap-1" role="tablist">
+          <button
+            id="crsTabBtnPassed"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-crs-tab="passed"
+            class="crs-tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl border-b-2 border-rose-600 text-rose-500 bg-white/80 dark:bg-darkcard transition-all"
+          >
+            الناجحين
+          </button>
+          <button
+            id="crsTabBtnTelegram"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-crs-tab="telegram"
+            class="crs-tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all"
+          >
+            البرقية الجاهزة
+          </button>
+          <button
+            id="crsTabBtnInvalid"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-crs-tab="invalid"
+            class="crs-tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all"
+          >
+            الكوبي اي دي غير واقعى
+          </button>
+        </div>
+
+        <!-- Sub-Tab Panels -->
+        <div class="p-4 sm:p-6">
+          <!-- Sub-Tab 1: Passed Table -->
+          <div id="crsPanelPassed" class="crs-tab-panel">
+            <div class="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
+                    <th class="py-3.5 px-4 font-extrabold w-14 text-center">#</th>
+                    <th class="py-3.5 px-4 font-extrabold">الاسم والكود</th>
+                    <th class="py-3.5 px-4 font-extrabold">Discord ID</th>
+                  </tr>
+                </thead>
+                <tbody id="crsPassedTableBody" class="divide-y divide-black/5 dark:divide-white/5 text-xs sm:text-sm">
+                  <tr>
+                    <td colspan="3" class="py-10 text-center text-slate-400 font-semibold">
+                      لا توجد نتائج حتى الآن
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 2: Ready Telegram -->
+          <div id="crsPanelTelegram" class="crs-tab-panel hidden">
+            <div id="crsTelegramEmptyState" class="py-12 text-center rounded-xl border border-dashed border-black/15 dark:border-white/15 text-slate-400 font-semibold text-sm">
+              لا توجد برقية مولدة حتى الآن
+            </div>
+            <div id="crsTelegramContentWrapper" class="hidden space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  البرقية جاهزة للنسخ والإرسال مباشرة في الديسكورد:
+                </span>
+                <button
+                  id="crsCopyTelegramInlineBtn"
+                  type="button"
+                  class="text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-colors"
+                >
+                  نسخ البرقية
+                </button>
+              </div>
+              <pre
+                id="crsTelegramOutput"
+                class="w-full p-4 sm:p-5 rounded-xl bg-[#1e1f22] text-slate-100 text-xs sm:text-sm leading-7 overflow-x-auto whitespace-pre-wrap font-cairo border border-white/10 border-r-4 border-r-rose-500 select-all"
+              ></pre>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 3: Invalid / Missing ID Table -->
+          <div id="crsPanelInvalid" class="crs-tab-panel hidden">
+            <div class="overflow-x-auto rounded-xl border border-black/10 dark:border-white/10">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-amber-500/10 text-amber-600 dark:text-amber-300 text-xs sm:text-sm">
+                    <th class="py-3.5 px-4 font-extrabold w-14 text-center">#</th>
+                    <th class="py-3.5 px-4 font-extrabold">الاسم والبيانات المنسوخة</th>
+                  </tr>
+                </thead>
+                <tbody id="crsInvalidTableBody" class="divide-y divide-black/5 dark:divide-white/5 text-xs sm:text-sm">
+                  <tr>
+                    <td colspan="2" class="py-10 text-center text-slate-400 font-semibold">
+                      لا توجد نتائج حتى الآن
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
     <!-- TAB 2: الخرائط (MAPS)                                      -->
     <!-- ========================================================= -->
     <section id="tab-maps" class="tab-panel hidden space-y-5">
@@ -245,169 +672,251 @@
     <!-- ========================================================= -->
     <!-- TAB 3: المخالفات (VIOLATIONS)                              -->
     <!-- ========================================================= -->
-    <section id="tab-violations" class="tab-panel hidden space-y-8">
+    <section id="tab-violations" class="tab-panel hidden space-y-5">
 
-      <!-- SECTION 1 (TOP): دليل المخالفات الشائعة (18 مخالفة) -->
-      <div class="glass-card rounded-2xl p-5 space-y-4">
+      <!-- Violations Header & Sub-Navigation -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-[11px] font-bold text-rose-500">القسم الأول</span>
-            <h3 class="text-lg font-black dark:text-white text-slate-900">دليل المخالفات الشائعة (18 مخالفة)</h3>
+            <h3 class="text-xl font-black dark:text-white text-slate-900">مركز المخالفات وإصدار القرارات</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">واجهة مرتبة لإصدار قرارات الديسكورد المعتمدة وتصفح المخالفات الشائعة والدليل الكامل بسهولة.</p>
           </div>
-          <input id="commonViolSearch" oninput="renderCommonViolations()" type="text" placeholder="ابحث في المخالفات الشائعة..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500">18 شائعة</span>
+            <span class="px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 text-slate-600 dark:text-slate-300">85 إجمالية</span>
+          </div>
         </div>
-        <div id="commonViolationsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <!-- 3 Sub-Tabs Switcher -->
+        <div class="bg-black/5 dark:bg-black/35 p-1.5 rounded-xl grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          <button type="button" onclick="switchViolationsSubTab('generator')" data-viol-tab="generator" class="viol-subtab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all">
+            <span>⚡ مولّد قرارات الديسكورد</span>
+            <span id="genTabCountBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white">0</span>
+          </button>
+          <button type="button" onclick="switchViolationsSubTab('common')" data-viol-tab="common" class="viol-subtab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+            <span>📌 المخالفات الشائعة (18)</span>
+          </button>
+          <button type="button" onclick="switchViolationsSubTab('all')" data-viol-tab="all" class="viol-subtab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all">
+            <span>📚 الدليل الكامل (85)</span>
+          </button>
+        </div>
       </div>
 
-      <!-- SECTION 2 (MIDDLE): الدليل الكامل للمخالفات والعقوبات (85 مخالفة) -->
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <span class="text-[11px] font-bold text-rose-500">القسم الثاني</span>
-            <h3 class="text-lg font-black dark:text-white text-slate-900">دليل أنواع المخالفات والعقوبات الكامل (85 مخالفة)</h3>
-          </div>
-          <input id="allViolSearch" oninput="renderAllViolations()" type="text" placeholder="ابحث برقم المخالفة أو النص..." class="w-full lg:w-80 px-3.5 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
-        </div>
-
-        <!-- Tier Filters -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-400 ml-1">الفئة:</span>
-          <button onclick="setTierFilter('all')" data-tier="all" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل (85)</button>
-          <button onclick="setTierFilter('1000000')" data-tier="1000000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الفصل / 1,000,000</button>
-          <button onclick="setTierFilter('750000')" data-tier="750000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">750,000</button>
-          <button onclick="setTierFilter('500000')" data-tier="500000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">500,000</button>
-          <button onclick="setTierFilter('300000')" data-tier="300000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">300,000</button>
-          <button onclick="setTierFilter('200000')" data-tier="200000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">200,000</button>
-        </div>
-
-        <!-- Scope Filters -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-400 ml-1">نطاق التطبيق:</span>
-          <button onclick="setScopeFilter('all')" data-scope="all" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل</button>
-          <button onclick="setScopeFilter('للجميع')" data-scope="للجميع" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">للجميع</button>
-          <button onclick="setScopeFilter('يطبق على المشرفين')" data-scope="يطبق على المشرفين" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">يطبق على المشرفين</button>
-          <button onclick="setScopeFilter('خاص بمسؤول الترقيات')" data-scope="خاص بمسؤول الترقيات" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">خاص بمسؤول الترقيات</button>
-        </div>
-
-        <div id="allViolationsCount" class="text-xs text-slate-500 dark:text-slate-400 font-semibold"></div>
-        <div id="allViolationsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pl-1"></div>
-      </div>
-
-      <!-- SECTION 3 (BOTTOM): مولّد قرارات المخالفات للديسكورد -->
-      <div id="decisionGenerator" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-rose-500/30">
-        <div>
-          <span class="text-[11px] font-bold text-rose-500">القسم الثالث</span>
-          <h3 class="text-lg font-black dark:text-white text-slate-900">مولّد قرارات المخالفات للديسكورد</h3>
-        </div>
-
-        <!-- 4 Quick Templates -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button onclick="applyDecisionTemplate('warn1')" class="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-right transition-all">
-            <div class="text-xs font-extrabold text-amber-500">إنذار أول</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 300,000</div>
-          </button>
-          <button onclick="applyDecisionTemplate('warn2')" class="p-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-right transition-all">
-            <div class="text-xs font-extrabold text-orange-500">إنذار ثاني</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 600,000</div>
-          </button>
-          <button onclick="applyDecisionTemplate('final')" class="p-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-right transition-all">
-            <div class="text-xs font-extrabold text-rose-500">إنذار نهائي</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 1,000,000</div>
-          </button>
-          <button onclick="applyDecisionTemplate('dismiss')" class="p-3 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/40 text-right transition-all">
-            <div class="text-xs font-extrabold text-red-500">مخصص / فصل</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">فصل من القطاع</div>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Inputs -->
-          <div class="space-y-4">
-            <!-- Approver -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-bold text-slate-500 dark:text-slate-300">معتمد القرار (التوقيع)</label>
-                <button type="button" onclick="toggleRoleIdsEditor()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors">⚙ تعديل آيديات الرتب</button>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="setApprover('field')" id="approverFieldBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">إشراف ميداني</button>
-                <button type="button" onclick="setApprover('general')" id="approverGeneralBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">إشراف عام</button>
-              </div>
-              <!-- Collapsible Role IDs Editor -->
-              <div id="roleIdsEditor" class="hidden mt-2.5 p-3 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-400 mb-1">آيدي رتبة الإشراف الميداني</label>
-                  <input id="fieldRoleId" oninput="updateDecisionPreview()" type="text" value="1071933366934458489" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-400 mb-1">آيدي رتبة الإشراف العام</label>
-                  <input id="generalRoleId" oninput="updateDecisionPreview()" type="text" value="1164572574391476264" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs font-mono" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Paramedic ID -->
-            <div>
-              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">آيدي المسعف (Discord ID)</label>
-              <input id="decUserId" oninput="updateDecisionPreview()" type="text" placeholder="مثال: 1265222915641708556" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
-            </div>
-
-            <!-- Penalty Text & Deadline -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">نص القرار / العقوبة</label>
-                <input id="decPenalty" oninput="updateDecisionPreview()" type="text" value="إنذار أول + غرامة مالية" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">المهلة (للسداد / التنفيذ)</label>
-                <input id="decDeadline" oninput="updateDecisionPreview()" type="text" value="48 ساعة" placeholder="مثال: 48 ساعة" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
-              </div>
-            </div>
-
-            <!-- Fine & Quick Fine Buttons -->
-            <div>
-              <label class="block text-xs font-bold mb-1.5 text-slate-500 dark:text-slate-300">الغرامة المالية</label>
-              <input id="decFine" oninput="updateDecisionPreview()" type="number" value="300000" class="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60 mb-2" />
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="setQuickFine(200000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">200,000</button>
-                <button onclick="setQuickFine(300000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">300,000</button>
-                <button onclick="setQuickFine(500000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">500,000</button>
-                <button onclick="setQuickFine(600000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">600,000</button>
-                <button onclick="setQuickFine(750000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">750,000</button>
-                <button onclick="setQuickFine(1000000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">1,000,000</button>
-              </div>
-            </div>
-
-            <!-- Selected Reasons -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-bold text-slate-500 dark:text-slate-300">الأسباب المختارة</label>
-                <button onclick="clearSelectedViolations()" class="text-[11px] font-bold text-rose-500 hover:underline">مسح الكل</button>
-              </div>
-              <div id="selectedReasonsContainer" class="space-y-1.5 mb-2"></div>
-              <div class="flex gap-2">
-                <input id="customReasonInput" type="text" placeholder="أضف سبباً مخصصاً..." class="flex-1 px-3 py-2 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
-                <button onclick="addCustomReason()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">إضافة</button>
-              </div>
+      <!-- SUB-PANEL 1: مولّد قرارات المخالفات للديسكورد -->
+      <div id="viol-panel-generator" class="viol-subpanel space-y-5">
+        <div id="decisionGenerator" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 border-rose-500/25">
+          <!-- 4 Quick Templates -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400">قوالب جاهزة سريعة</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" onclick="applyDecisionTemplate('warn1')" class="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-right transition-all">
+                <div class="text-xs font-extrabold text-amber-500">إنذار أول</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 300,000</div>
+              </button>
+              <button type="button" onclick="applyDecisionTemplate('warn2')" class="p-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 text-right transition-all">
+                <div class="text-xs font-extrabold text-orange-500">إنذار ثاني</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 600,000</div>
+              </button>
+              <button type="button" onclick="applyDecisionTemplate('final')" class="p-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-right transition-all">
+                <div class="text-xs font-extrabold text-rose-500">إنذار نهائي</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 1,000,000</div>
+              </button>
+              <button type="button" onclick="applyDecisionTemplate('dismiss')" class="p-3 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/40 text-right transition-all">
+                <div class="text-xs font-extrabold text-red-500">فصل من القطاع</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">غرامة 1,000,000</div>
+              </button>
             </div>
           </div>
 
-          <!-- Discord Preview -->
-          <div class="flex flex-col justify-between bg-[#1e1f22] text-gray-100 rounded-2xl p-4 border border-white/10">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Form Column -->
+            <div class="lg:col-span-7 space-y-4">
+
+              <!-- Step 1: بيانات المسعف والعقوبة -->
+              <div class="p-4 rounded-2xl bg-black/5 dark:bg-black/25 border border-black/10 dark:border-white/10 space-y-3.5">
                 <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-                  <span class="text-xs font-bold text-gray-300">معاينة القرار في ديسكورد</span>
+                  <span class="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-black flex items-center justify-center">1</span>
+                  <h4 class="text-sm font-extrabold dark:text-white text-slate-900">بيانات المسعف والعقوبة</h4>
                 </div>
-                <span class="text-[11px] text-gray-400">Discord Markdown</span>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">آيدي المسعف (Discord ID)</label>
+                    <input id="decUserId" oninput="updateDecisionPreview()" type="text" placeholder="مثال: 1320537262772977664" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-sm font-mono text-left focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">المهلة للسداد</label>
+                    <input id="decDeadline" oninput="updateDecisionPreview()" type="text" value="24 ساعة" placeholder="مثال: 24 ساعة" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">نص القرار / العقوبة</label>
+                  <input id="decPenalty" oninput="updateDecisionPreview()" type="text" value="انـذار أول + غرامة مالية" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold mb-1 text-slate-500 dark:text-slate-300">الغرامة المالية</label>
+                  <input id="decFine" oninput="updateDecisionPreview()" type="number" value="300000" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-rose-500/60 mb-2" />
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setQuickFine(0)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">بدون غرامة</button>
+                    <button type="button" onclick="setQuickFine(200000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">200,000</button>
+                    <button type="button" onclick="setQuickFine(300000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">300,000</button>
+                    <button type="button" onclick="setQuickFine(500000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">500,000</button>
+                    <button type="button" onclick="setQuickFine(600000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">600,000</button>
+                    <button type="button" onclick="setQuickFine(750000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">750,000</button>
+                    <button type="button" onclick="setQuickFine(1000000)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/20 border border-black/10 dark:border-white/10">1,000,000</button>
+                  </div>
+                </div>
               </div>
-              <pre id="decisionPreview" class="whitespace-pre-wrap font-tajawal text-xs sm:text-sm leading-relaxed text-gray-200 bg-[#2b2d31] p-4 rounded-xl border-r-4 border-rose-500 min-h-[220px]"></pre>
+
+              <!-- Step 2: أسباب المخالفة -->
+              <div class="p-4 rounded-2xl bg-black/5 dark:bg-black/25 border border-black/10 dark:border-white/10 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-black flex items-center justify-center">2</span>
+                    <h4 class="text-sm font-extrabold dark:text-white text-slate-900">أسباب المخالفة</h4>
+                  </div>
+                  <button type="button" onclick="clearSelectedViolations()" class="text-[11px] font-bold text-rose-500 hover:underline">مسح الكل</button>
+                </div>
+
+                <!-- Quick Search Picker inside Generator -->
+                <div class="relative">
+                  <input id="quickPickSearch" oninput="renderQuickPickDropdown()" onfocus="renderQuickPickDropdown()" type="text" placeholder="ابحث لإضافة مخالفة مباشرة من الدليل (مثال: قيادة، راديو، كود 7)..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                  <div id="quickPickResults" class="hidden mt-1.5 max-h-48 overflow-y-auto rounded-xl bg-white dark:bg-[#0f172a] border border-black/10 dark:border-white/15 shadow-xl divide-y divide-black/5 dark:divide-white/5"></div>
+                </div>
+
+                <!-- Selected Reasons -->
+                <div id="selectedReasonsContainer" class="flex flex-wrap gap-2"></div>
+
+                <!-- Custom Reason Input -->
+                <div class="flex gap-2">
+                  <input id="customReasonInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomReason();}" type="text" placeholder="أو اكتب سبباً مخصصاً واضغط إضافة..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+                  <button type="button" onclick="addCustomReason()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">إضافة</button>
+                </div>
+              </div>
+
+              <!-- Step 3: التوقيع والاعتماد -->
+              <div class="p-4 rounded-2xl bg-black/5 dark:bg-black/25 border border-black/10 dark:border-white/10 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-black flex items-center justify-center">3</span>
+                    <h4 class="text-sm font-extrabold dark:text-white text-slate-900">التوقيع والاعتماد</h4>
+                  </div>
+                  <button type="button" onclick="toggleRoleIdsEditor()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors">⚙ تعديل الآيديات والاعتماد</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="setApprover('general')" id="approverGeneralBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">توقيع: إشراف عام</button>
+                  <button type="button" onclick="setApprover('field')" id="approverFieldBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold border transition-all">توقيع: إشراف ميداني</button>
+                </div>
+
+                <!-- Collapsible Role & Approval IDs Editor -->
+                <div id="roleIdsEditor" class="hidden p-3.5 rounded-xl bg-white/70 dark:bg-darkbg/80 border border-black/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي رتبة الجهة المُصدِرة للقرار</label>
+                    <input id="issuerRoleId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="1071933370407325807" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي رتبة الإشراف العام</label>
+                    <input id="generalRoleId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="1164572574391476264" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي رتبة الإشراف الميداني</label>
+                    <input id="fieldRoleId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="1071933366934458489" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي رتبة قائد الهلال الأحمر</label>
+                    <input id="leaderRoleId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="1071933358503903242" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي حساب قائد الهلال الأحمر</label>
+                    <input id="leaderUserId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="813079786855464961" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي رتبة نائب قائد الهلال الأحمر</label>
+                    <input id="deputyRoleId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="1071933359086911561" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">آيدي حساب نائب قائد الهلال الأحمر</label>
+                    <input id="deputyUserId" oninput="saveDecisionIdsAndUpdate()" type="text" dir="ltr" value="662779880097710080" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
+                  </div>
+                </div>
+              </div>
             </div>
-            <button onclick="copyDecisionText()" class="mt-4 w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">
-              نسخ القرار للديسكورد
-            </button>
+
+            <!-- Sticky Discord Preview Column -->
+            <div class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col justify-between bg-[#1e1f22] text-gray-100 rounded-2xl p-4 border border-white/10 shadow-xl">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                    <span class="text-xs font-extrabold text-gray-200">معاينة القرار في ديسكورد</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-mono text-gray-300">النموذج الرسمي</span>
+                </div>
+                <pre id="decisionPreview" class="whitespace-pre-wrap font-tajawal text-xs sm:text-[13px] leading-relaxed text-gray-100 bg-[#2b2d31] p-4 rounded-xl border-r-4 border-rose-500 min-h-[340px] max-h-[520px] overflow-y-auto"></pre>
+              </div>
+              <div class="mt-4 flex gap-2">
+                <button type="button" onclick="copyDecisionText()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">
+                  📋 نسخ القرار للديسكورد
+                </button>
+                <button type="button" onclick="resetDecisionForm()" title="إعادة ضبط النموذج" class="px-3.5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 font-bold text-xs transition-all">
+                  إعادة ضبط
+                </button>
+              </div>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: دليل المخالفات الشائعة (18 مخالفة) -->
+      <div id="viol-panel-common" class="viol-subpanel hidden">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-black dark:text-white text-slate-900">دليل المخالفات الشائعة (18 مخالفة)</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على «+ إضافة للقرار» لإدراج المخالفة مباشرة في مولّد القرارات.</p>
+            </div>
+            <input id="commonViolSearch" oninput="renderCommonViolations()" type="text" placeholder="ابحث في المخالفات الشائعة..." class="w-full sm:w-72 px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div id="commonViolationsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: الدليل الكامل للمخالفات والعقوبات (85 مخالفة) -->
+      <div id="viol-panel-all" class="viol-subpanel hidden">
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-black dark:text-white text-slate-900">دليل أنواع المخالفات والعقوبات الكامل (85 مخالفة)</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">فلتر حسب قيمة الغرامة أو نطاق التطبيق وأضف أي مخالفة بضغطة زر.</p>
+            </div>
+            <input id="allViolSearch" oninput="renderAllViolations()" type="text" placeholder="ابحث برقم المخالفة أو النص..." class="w-full lg:w-80 px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+
+          <!-- Compact Filter Bar -->
+          <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/25 border border-black/10 dark:border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 ml-1">الفئة:</span>
+              <button type="button" onclick="setTierFilter('all')" data-tier="all" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل (85)</button>
+              <button type="button" onclick="setTierFilter('1000000')" data-tier="1000000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الفصل / 1,000,000</button>
+              <button type="button" onclick="setTierFilter('750000')" data-tier="750000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">750,000</button>
+              <button type="button" onclick="setTierFilter('500000')" data-tier="500000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">500,000</button>
+              <button type="button" onclick="setTierFilter('300000')" data-tier="300000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">300,000</button>
+              <button type="button" onclick="setTierFilter('200000')" data-tier="200000" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">200,000</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/5 dark:border-white/5">
+              <span class="text-xs font-extrabold text-slate-500 dark:text-slate-400 ml-1">نطاق التطبيق:</span>
+              <button type="button" onclick="setScopeFilter('all')" data-scope="all" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">الكل</button>
+              <button type="button" onclick="setScopeFilter('للجميع')" data-scope="للجميع" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">للجميع</button>
+              <button type="button" onclick="setScopeFilter('يطبق على المشرفين')" data-scope="يطبق على المشرفين" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">يطبق على المشرفين</button>
+              <button type="button" onclick="setScopeFilter('خاص بمسؤول الترقيات')" data-scope="خاص بمسؤول الترقيات" class="scope-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">خاص بمسؤول الترقيات</button>
+            </div>
+          </div>
+
+          <div id="allViolationsCount" class="text-xs text-slate-500 dark:text-slate-400 font-semibold"></div>
+          <div id="allViolationsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[640px] overflow-y-auto pl-1"></div>
         </div>
       </div>
     </section>
@@ -444,27 +953,27 @@
           <div id="roomsEditor" class="hidden p-4 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير العمليات</label>
-              <input id="roomOps" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-العمليات" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomOps" oninput="saveRoomsAndUpdate()" type="text" value="📝〢تقارير-العمليات" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير النائب</label>
-              <input id="roomDeputy" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-النائب" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomDeputy" oninput="saveRoomsAndUpdate()" type="text" value="📝〢تقارير-العمليات" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم دفتر الحضور</label>
-              <input id="roomAttendance" oninput="updateDiscordSearchQueries()" type="text" value="دفتر-الحضور" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomAttendance" oninput="saveRoomsAndUpdate()" type="text" value="📝〢دفتر-الحضور" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير الإشراف</label>
-              <input id="roomSupervision" oninput="updateDiscordSearchQueries()" type="text" value="تقارير-الإشراف" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomSupervision" oninput="saveRoomsAndUpdate()" type="text" value="تقارير-الإشراف" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم ساعات البوت</label>
-              <input id="roomBot" oninput="updateDiscordSearchQueries()" type="text" value="ساعات-البوت" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomBot" oninput="saveRoomsAndUpdate()" type="text" value="ساعات-البوت" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم حضور المعتمد</label>
-              <input id="roomCertified" oninput="updateDiscordSearchQueries()" type="text" value="دفتر-حضور-المعتمد" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomCertified" oninput="saveRoomsAndUpdate()" type="text" value="دفتر-حضور-المعتمد" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
           </div>
 
@@ -533,29 +1042,29 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-lg font-black dark:text-white text-slate-900">رصد حضور الإدارة والمشرفين</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400">الصق سجلات الدخول والخروج الإدارية لحساب إجمالي الساعات والأيام المحتسبة.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">قاعدة الاحتساب: إكمال <span class="text-emerald-500 font-bold">3 ساعات فأكثر = يومان</span> • الخروج قبل إكمال 3 ساعات (ساعة فأكثر) = <span class="text-rose-500 font-bold">يوم واحد فقط</span>.</p>
             </div>
             <button onclick="loadSampleLogs('admin')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10">تحميل مثال تجريبي</button>
           </div>
           <textarea id="logsInput-admin" rows="7" dir="ltr" placeholder="الصق سجل الدخول والخروج هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
-          <button onclick="analyzeLogs('admin')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام الحضور</button>
+          <button onclick="analyzeLogs('admin')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام حضور الإدارة</button>
           <div id="logsResult-admin" class="hidden space-y-4 pt-2"></div>
         </div>
       </div>
 
       <!-- SUB-TAB 3: رصد ساعات البوت -->
       <div id="att-panel-bot" class="att-panel hidden space-y-5">
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-lg font-black dark:text-white text-slate-900">رصد ساعات البوت</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400">الصق سجلات البوت (الدخول والخروج) لحساب الساعات والأيام المحتسبة تلقائياً.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">الصق رسائل بوت «مقاطعة بوليتو / إدارة القطاعات» لحساب الرتبة الحالية، رسائل الخروج المحسوبة، وساعات المباشرة.</p>
             </div>
             <button onclick="loadSampleLogs('bot')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 hover:bg-rose-500/15 border border-black/10 dark:border-white/10">تحميل مثال تجريبي</button>
           </div>
-          <textarea id="logsInput-bot" rows="7" dir="ltr" placeholder="الصق سجل الدخول والخروج هنا..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
-          <button onclick="analyzeLogs('bot')" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">تحليل وحساب أيام الحضور</button>
-          <div id="logsResult-bot" class="hidden space-y-4 pt-2"></div>
+          <textarea id="logsInput-bot" rows="8" dir="rtl" placeholder="الصق رسائل البوت هنا (دخول / خروج من بوت مقاطعة بوليتو)..." class="w-full p-3.5 rounded-xl bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-xs font-tajawal leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/60"></textarea>
+          <button onclick="analyzeBotLogs()" class="w-full py-3.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow-lg shadow-rose-900/30 transition-all">حساب إجمالي ساعات المباشرة</button>
+          <div id="logsResult-bot" class="hidden space-y-5 pt-2"></div>
         </div>
       </div>
     </section>
@@ -1036,7 +1545,7 @@
     const mapsData = [
       {
         id: 'full_map',
-        localPath: 'maps/full-map.jpg',
+        localPath: 'maps/full-map.png',
         title: 'الخريطة كاملة (لوس + جزيرة فرسان + ساندي + بوليتو + جزيرة بوليتو)',
         freq: 'موجة 13 + 14',
         desc: 'نظرة شاملة على كامل نطاق التغطية الإسعافية والطرق السريعة الرابطة بين الشمال والجنوب.',
@@ -1086,7 +1595,7 @@
       },
       {
         id: 'los_port',
-        localPath: 'maps/los-port.jpg',
+        localPath: 'maps/los-port.png',
         title: 'ميناء لوس + التوسعات',
         freq: 'موجة 13',
         desc: 'منطقة الأرصفة التجارية، التوسعات الجنوبية، ومسارات دخول مركبات الإسعاف.',
@@ -1111,7 +1620,7 @@
       },
       {
         id: 'paleto_port',
-        localPath: 'maps/paleto-port.jpg',
+        localPath: 'maps/paleto-port.png',
         title: 'ميناء بوليتو',
         freq: 'موجة 14',
         desc: 'نقطة الإخلاء البحري الشمالية ورصيف القوارب التابع لمقاطعة بوليتو.',
@@ -1134,7 +1643,7 @@
       },
       {
         id: 'west_old_port',
-        localPath: 'maps/west-coast-old-port.jpg',
+        localPath: 'maps/west-old-port.png',
         title: 'الميناء القديمة للساحل الغربي',
         freq: 'موجة 14',
         desc: 'الرصيف الغربي القديم ونقاط الوصول من الطريق الساحلي الغربي.',
@@ -1157,7 +1666,7 @@
       },
       {
         id: 'military_airport',
-        localPath: 'maps/military-airport.jpg',
+        localPath: 'maps/military-airport.png',
         title: 'مطار القاعدة العسكرية',
         freq: 'تنسيق مسبق (موجة 10)',
         desc: 'منطقة محظورة — يمنع الدخول إليها إلا بإذن عسكري وتنسيق مباشر عبر العمليات.',
@@ -1530,22 +2039,86 @@
     let activeTierFilter = 'all';
     let activeScopeFilter = 'all';
     let selectedViolations = [];
-    let selectedApprover = 'field';
+    let selectedApprover = 'general';
+    const DECISION_IDS_STORAGE_KEY = 'red_crescent_polito_decision_ids_v1';
+
+    function switchViolationsSubTab(subTab) {
+      document.querySelectorAll('.viol-subpanel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('viol-panel-' + subTab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.viol-subtab-btn').forEach(b => {
+        const active = b.dataset.violTab === subTab;
+        b.className = active
+          ? 'viol-subtab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 bg-rose-600 text-white shadow-md shadow-rose-900/30 transition-all'
+          : 'viol-subtab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5 transition-all';
+      });
+    }
+
+    function renderQuickPickDropdown() {
+      const inp = document.getElementById('quickPickSearch');
+      const box = document.getElementById('quickPickResults');
+      if (!inp || !box) return;
+      const q = inp.value.trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const combined = [
+        ...commonViolations.map(v => ({ text: v.text, fine: v.fine, tag: 'شائعة' })),
+        ...allViolations.map(v => ({ text: v.text, fine: v.fine, tag: `#${v.id}` }))
+      ];
+      const seen = new Set();
+      const matches = combined.filter(v => {
+        if (seen.has(v.text)) return false;
+        if (v.text.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q)) {
+          seen.add(v.text);
+          return true;
+        }
+        return false;
+      }).slice(0, 8);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">لا توجد مخالفات مطابقة — يمكنك إضافتها كسبب مخصص بالأسفل.</div>`;
+      } else {
+        box.innerHTML = matches.map(v => `
+          <button type="button" onclick="pickViolationFromDropdown('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="w-full px-3.5 py-2.5 text-right hover:bg-rose-500/10 flex items-center justify-between gap-2 transition-colors">
+            <span class="text-xs font-bold dark:text-slate-100 text-slate-800">${v.text}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 shrink-0">${formatNumber(v.fine)}</span>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    function pickViolationFromDropdown(text, fine) {
+      addViolationToDecision(text, fine);
+      const inp = document.getElementById('quickPickSearch');
+      const box = document.getElementById('quickPickResults');
+      if (inp) inp.value = '';
+      if (box) box.classList.add('hidden');
+    }
 
     function renderCommonViolations() {
       const q = document.getElementById('commonViolSearch').value.trim().toLowerCase();
       const filtered = commonViolations.filter(v => !q || v.text.toLowerCase().includes(q));
-      document.getElementById('commonViolationsList').innerHTML = filtered.map((v, idx) => `
-        <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 flex flex-col justify-between gap-2.5">
-          <div class="text-xs font-bold leading-relaxed dark:text-slate-100 text-slate-800">
-            <span class="text-rose-500 font-black ml-1">#${idx + 1}</span> ${v.text}
+      document.getElementById('commonViolationsList').innerHTML = filtered.map((v, idx) => {
+        const isAdded = selectedViolations.some(s => s.text === v.text);
+        return `
+        <div class="p-4 rounded-xl bg-black/5 dark:bg-black/30 border ${isAdded ? 'border-rose-500/60 bg-rose-500/5' : 'border-black/10 dark:border-white/10'} hover:border-rose-500/40 flex flex-col justify-between gap-3 transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-rose-600/15 text-rose-500 font-black text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="text-xs font-bold leading-relaxed dark:text-slate-100 text-slate-800">${v.text}</div>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/5">
-            <span class="text-[11px] font-bold text-amber-500">${formatNumber(v.fine)}</span>
-            <button onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-2.5 py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white text-[11px] font-extrabold transition-all">+ إضافة للقرار</button>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 text-[11px] font-extrabold">${formatNumber(v.fine)}</span>
+            <button type="button" onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-3 py-1.5 rounded-lg ${isAdded ? 'bg-emerald-600 text-white' : 'bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white'} text-[11px] font-extrabold transition-all">${isAdded ? '✓ أُضيفت (إضافة أخرى)' : '+ إضافة للقرار'}</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function setTierFilter(tier) {
@@ -1553,7 +2126,7 @@
       document.querySelectorAll('.tier-btn').forEach(b => {
         const active = b.dataset.tier === tier;
         b.className = active
-          ? 'tier-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white transition-all'
+          ? 'tier-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm transition-all'
           : 'tier-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-rose-500/15 transition-all';
       });
       renderAllViolations();
@@ -1564,39 +2137,47 @@
       document.querySelectorAll('.scope-btn').forEach(b => {
         const active = b.dataset.scope === scope;
         b.className = active
-          ? 'scope-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white transition-all'
+          ? 'scope-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm transition-all'
           : 'scope-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-rose-500/15 transition-all';
       });
       renderAllViolations();
     }
 
     function renderAllViolations() {
-      const q = document.getElementById('allViolSearch').value.trim().toLowerCase();
+      const q = (document.getElementById('allViolSearch')?.value || '').trim().toLowerCase();
       const filtered = allViolations.filter(v => {
         const matchTier = activeTierFilter === 'all' || v.tier === activeTierFilter;
         const matchScope = activeScopeFilter === 'all' || v.scope === activeScopeFilter;
-        const matchQ = !q || v.text.toLowerCase().includes(q) || String(v.id).includes(q);
+        const matchQ = !q || v.text.toLowerCase().includes(q) || String(v.id) === q || v.scope.toLowerCase().includes(q);
         return matchTier && matchScope && matchQ;
       });
 
-      document.getElementById('allViolationsCount').textContent = `عرض ${filtered.length} من أصل ${allViolations.length} مخالفة`;
+      const countEl = document.getElementById('allViolationsCount');
+      if (countEl) {
+        countEl.textContent = `عرض ${filtered.length} من أصل ${allViolations.length} مخالفة`;
+      }
 
       document.getElementById('allViolationsList').innerHTML = filtered.map(v => {
+        const isAdded = selectedViolations.some(s => s.text === v.text);
         const badgeColor = v.tier === '1000000' ? 'bg-red-500/20 text-red-400'
           : v.tier === '750000' ? 'bg-orange-500/20 text-orange-400'
           : v.tier === '500000' ? 'bg-amber-500/20 text-amber-400'
           : 'bg-sky-500/20 text-sky-400';
+        const borderStripe = v.tier === '1000000' ? 'border-r-red-500'
+          : v.tier === '750000' ? 'border-r-orange-500'
+          : v.tier === '500000' ? 'border-r-amber-500'
+          : 'border-r-sky-500';
         return `
-          <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/30 border border-black/10 dark:border-white/10 flex flex-col justify-between gap-2.5">
+          <div class="p-3.5 rounded-xl bg-black/5 dark:bg-black/30 border ${isAdded ? 'border-rose-500/60' : 'border-black/10 dark:border-white/10'} border-r-4 ${borderStripe} flex flex-col justify-between gap-2.5 transition-all">
             <div class="flex items-start justify-between gap-2">
               <div class="text-xs font-bold leading-relaxed dark:text-slate-100 text-slate-800">
                 <span class="text-rose-500 font-black ml-1">${v.id}.</span> ${v.text}
               </div>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${badgeColor}">${v.tier === '1000000' ? 'فصل / 1M' : formatNumber(v.fine)}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-black/5 dark:border-white/5">
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/5 dark:border-white/5">
               <span class="text-[10px] px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/5 text-slate-500 dark:text-slate-400 font-bold">${v.scope}</span>
-              <button onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-2.5 py-1 rounded-lg bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white text-[11px] font-extrabold transition-all">+ إضافة للقرار</button>
+              <button type="button" onclick="addViolationToDecision('${v.text.replace(/'/g, "\\'")}', ${v.fine})" class="px-3 py-1 rounded-lg ${isAdded ? 'bg-emerald-600 text-white' : 'bg-rose-600/15 hover:bg-rose-600 text-rose-500 hover:text-white'} text-[11px] font-extrabold transition-all">${isAdded ? '✓ تمت الإضافة' : '+ إضافة للقرار'}</button>
             </div>
           </div>
         `;
@@ -1604,11 +2185,13 @@
     }
 
     function addViolationToDecision(text, fine) {
-      selectedViolations.push({ text, fine });
-      const total = selectedViolations.reduce((s, x) => s + x.fine, 0);
-      document.getElementById('decFine').value = total;
+      selectedViolations.push({ text, fine: Number(fine || 0) });
+      const totalFine = selectedViolations.reduce((sum, x) => sum + x.fine, 0);
+      if (totalFine > 0) {
+        document.getElementById('decFine').value = totalFine;
+      }
       updateSelectedViolationsUI();
-      showToast('تمت إضافة المخالفة للقرار');
+      showToast('تمت إضافة المخالفة إلى القرار');
     }
 
     function addCustomReason() {
@@ -1633,14 +2216,24 @@
     function updateSelectedViolationsUI() {
       const container = document.getElementById('selectedReasonsContainer');
       if (selectedViolations.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 italic p-2 rounded-lg bg-black/5 dark:bg-white/5">لم يتم اختيار أسباب بعد. اضغط «+ إضافة للقرار» من الأعلى أو أضف سبباً مخصصاً.</div>`;
+        container.innerHTML = `<div class="w-full text-xs text-slate-400 italic p-2.5 rounded-xl bg-black/5 dark:bg-white/5">لم يتم اختيار أسباب بعد — ابحث أعلاه أو اختر من «المخالفات الشائعة» أو «الدليل الكامل».</div>`;
       } else {
         container.innerHTML = selectedViolations.map((v, idx) => `
-          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs">
-            <span class="font-semibold">${v.text}</span>
-            <button onclick="removeSelectedViolation(${idx})" class="text-rose-500 font-black hover:text-rose-400 shrink-0">✕</button>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs">
+            <span class="font-bold dark:text-rose-200 text-rose-700">${v.text}</span>
+            <button type="button" onclick="removeSelectedViolation(${idx})" class="w-4 h-4 rounded-full bg-rose-500/20 hover:bg-rose-600 hover:text-white text-rose-500 font-black flex items-center justify-center text-[10px] transition-colors shrink-0">✕</button>
           </div>
         `).join('');
+      }
+
+      const badge = document.getElementById('genTabCountBadge');
+      if (badge) {
+        if (selectedViolations.length > 0) {
+          badge.textContent = selectedViolations.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
       }
 
       const bar = document.getElementById('floatingViolBar');
@@ -1655,11 +2248,14 @@
         bar.classList.remove('flex');
       }
 
+      renderCommonViolations();
+      renderAllViolations();
       updateDecisionPreview();
     }
 
     function scrollToGenerator() {
-      document.getElementById('decisionGenerator').scrollIntoView({ behavior: 'smooth' });
+      switchViolationsSubTab('generator');
+      document.getElementById('decisionGenerator').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function setApprover(type) {
@@ -1677,16 +2273,16 @@
 
     function applyDecisionTemplate(tpl) {
       if (tpl === 'warn1') {
-        document.getElementById('decPenalty').value = 'إنذار أول + غرامة مالية';
+        document.getElementById('decPenalty').value = 'انـذار أول + غرامة مالية';
         document.getElementById('decFine').value = 300000;
       } else if (tpl === 'warn2') {
-        document.getElementById('decPenalty').value = 'إنذار ثاني + غرامة مالية';
+        document.getElementById('decPenalty').value = 'انـذار ثاني + غرامة مالية';
         document.getElementById('decFine').value = 600000;
       } else if (tpl === 'final') {
-        document.getElementById('decPenalty').value = 'إنذار نهائي + غرامة مالية';
+        document.getElementById('decPenalty').value = 'انـذار نهائي + غرامة مالية';
         document.getElementById('decFine').value = 1000000;
       } else {
-        document.getElementById('decPenalty').value = 'فصل نهائي من قطاع الهلال الأحمر';
+        document.getElementById('decPenalty').value = 'فصل من قطاع الهلال الأحمر + غرامة مالية';
         document.getElementById('decFine').value = 1000000;
       }
       updateDecisionPreview();
@@ -1701,38 +2297,95 @@
       document.getElementById('roleIdsEditor').classList.toggle('hidden');
     }
 
+    function loadSavedDecisionIds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(DECISION_IDS_STORAGE_KEY) || '{}');
+        const fields = ['issuerRoleId', 'generalRoleId', 'fieldRoleId', 'leaderRoleId', 'leaderUserId', 'deputyRoleId', 'deputyUserId'];
+        fields.forEach(id => {
+          if (saved[id] && document.getElementById(id)) {
+            document.getElementById(id).value = saved[id];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveDecisionIdsAndUpdate() {
+      try {
+        const fields = ['issuerRoleId', 'generalRoleId', 'fieldRoleId', 'leaderRoleId', 'leaderUserId', 'deputyRoleId', 'deputyUserId'];
+        const data = {};
+        fields.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) data[id] = el.value.trim();
+        });
+        localStorage.setItem(DECISION_IDS_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+      updateDecisionPreview();
+    }
+
+    function resetDecisionForm() {
+      document.getElementById('decUserId').value = '';
+      document.getElementById('decPenalty').value = 'انـذار أول + غرامة مالية';
+      document.getElementById('decFine').value = 300000;
+      document.getElementById('decDeadline').value = '24 ساعة';
+      selectedViolations = [];
+      setApprover('general');
+      updateSelectedViolationsUI();
+      showToast('تمت إعادة ضبط النموذج');
+    }
+
     function updateDecisionPreview() {
+      const issuerRoleId = document.getElementById('issuerRoleId')?.value.trim() || '1071933370407325807';
       const uid = document.getElementById('decUserId').value.trim();
-      const userMention = uid ? `<@${uid}>` : '<@ID_المسعف>';
-      const penalty = document.getElementById('decPenalty').value.trim() || 'إنذار';
+      const userMention = uid ? `<@${uid}>` : '<@1320537262772977664>';
+      const penalty = document.getElementById('decPenalty').value.trim() || 'انـذار أول + غرامة مالية';
       const deadline = document.getElementById('decDeadline').value.trim();
       const fine = Number(document.getElementById('decFine').value || 0);
-      const fieldId = document.getElementById('fieldRoleId').value.trim() || '1071933366934458489';
-      const generalId = document.getElementById('generalRoleId').value.trim() || '1164572574391476264';
-      const approverTag = selectedApprover === 'field'
-        ? `إشراف ميداني <@&${fieldId}>`
-        : `إشراف عام <@&${generalId}>`;
-      const reasons = selectedViolations.length > 0
-        ? selectedViolations.map((v, i) => `${i + 1}. ${v.text}`).join('\n')
-        : '— لم يتم تحديد أسباب —';
+      const fieldId = document.getElementById('fieldRoleId')?.value.trim() || '1071933366934458489';
+      const generalId = document.getElementById('generalRoleId')?.value.trim() || '1164572574391476264';
+      const sigRoleId = selectedApprover === 'field' ? fieldId : generalId;
 
-      const lines = [
-        '**قرار إداري — الهلال الأحمر (مقاطعة بوليتو)**',
-        '━━━━━━━━━━━━━━━━━━',
-        `**المسعف:** ${userMention}`,
-        `**القرار / العقوبة:** ${penalty}`,
-        `**الغرامة المالية:** ${formatNumber(fine)}`
-      ];
-      if (deadline) {
-        lines.push(`**المهلة:** ${deadline}`);
-      }
-      lines.push(
-        `**الأسباب:**\n${reasons}`,
-        '━━━━━━━━━━━━━━━━━━',
-        `**معتمد القرار:** ${approverTag}`
-      );
+      const leaderRoleId = document.getElementById('leaderRoleId')?.value.trim() || '1071933358503903242';
+      const leaderUserId = document.getElementById('leaderUserId')?.value.trim() || '813079786855464961';
+      const deputyRoleId = document.getElementById('deputyRoleId')?.value.trim() || '1071933359086911561';
+      const deputyUserId = document.getElementById('deputyUserId')?.value.trim() || '662779880097710080';
 
-      document.getElementById('decisionPreview').textContent = lines.join('\n');
+      const penaltyLine = fine > 0
+        ? `${penalty} بقيمة ( ${formatNumber(fine)} )  للــمــســعـــف :`
+        : `${penalty}  للــمــســعـــف :`;
+
+      const reasonsText = selectedViolations.length > 0
+        ? selectedViolations.map(v => v.text).join(' + ')
+        : 'مباشرة في موقع غير موجه لك + قيادة غير واقعية';
+
+      const deadlineBlock = deadline
+        ? `\n\n\`مهلة ${deadline} لفتح تكت مساعدة من القيادة للسداد تجنباً لتدبيلها\``
+        : '';
+
+      const output =
+`***قرار صادر من <@&${issuerRoleId}>    ينص على :
+
+
+${penaltyLine}
+
+
+${userMention}
+
+
+\`وذلك بسبب ( ${reasonsText} )\`${deadlineBlock}
+
+
+توقـيـع :
+<@&${sigRoleId}> 
+
+
+إعتماد 
+<@&${leaderRoleId}> 
+<@${leaderUserId}>   
+
+<@&${deputyRoleId}>***
+<@${deputyUserId}>`;
+
+      document.getElementById('decisionPreview').textContent = output;
     }
 
     function copyDecisionText() {
@@ -1743,6 +2396,30 @@
     // 6. TAB 4: رصد الحضور (DISCORD SEARCH + LOG ANALYZER)
     // =========================================================================
     let activeRoleTab = 'paramedic';
+    const ROOMS_STORAGE_KEY = 'red_crescent_polito_rooms_v3';
+
+    function loadSavedRooms() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || '{}');
+        ['roomOps', 'roomDeputy', 'roomAttendance', 'roomSupervision', 'roomBot', 'roomCertified'].forEach(id => {
+          if (saved[id] && document.getElementById(id)) {
+            document.getElementById(id).value = saved[id];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function saveRoomsAndUpdate() {
+      try {
+        const data = {};
+        ['roomOps', 'roomDeputy', 'roomAttendance', 'roomSupervision', 'roomBot', 'roomCertified'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) data[id] = el.value.trim();
+        });
+        localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+      updateDiscordSearchQueries();
+    }
 
     function switchAttendanceTab(tab) {
       document.querySelectorAll('.att-panel').forEach(p => p.classList.add('hidden'));
@@ -1775,9 +2452,9 @@
     function updateDiscordSearchQueries() {
       const uid = document.getElementById('attUserId').value.trim() || 'USER_ID';
       const date = document.getElementById('attLastPromo').value || '2026-12-01';
-      const rOps = document.getElementById('roomOps').value.trim() || 'تقارير-العمليات';
-      const rDep = document.getElementById('roomDeputy').value.trim() || 'تقارير-النائب';
-      const rAtt = document.getElementById('roomAttendance').value.trim() || 'دفتر-الحضور';
+      const rOps = document.getElementById('roomOps').value.trim() || '📝〢تقارير-العمليات';
+      const rDep = document.getElementById('roomDeputy').value.trim() || '📝〢تقارير-العمليات';
+      const rAtt = document.getElementById('roomAttendance').value.trim() || '📝〢دفتر-الحضور';
       const rSup = document.getElementById('roomSupervision').value.trim() || 'تقارير-الإشراف';
       const rBot = document.getElementById('roomBot').value.trim() || 'ساعات-البوت';
       const rCert = document.getElementById('roomCertified').value.trim() || 'دفتر-حضور-المعتمد';
@@ -1785,33 +2462,33 @@
       let items = [];
       if (activeRoleTab === 'paramedic') {
         items = [
-          { label: 'تقارير العمليات', cmd: `mentions: ${uid} in: ${rOps} after: ${date}` },
-          { label: 'تقارير النائب', cmd: `from: ${uid} in: ${rDep} after: ${date}` },
-          { label: 'تواجد الأيام', cmd: `from: ${uid} in: ${rAtt} after: ${date}` }
+          { label: 'تقارير العمليات', cmd: `in: ${rOps} after: ${date} ${uid}` },
+          { label: 'تقارير النائب', cmd: `in: ${rDep} after: ${date} from: ${uid}` },
+          { label: 'تواجد الأيام', cmd: `in: ${rAtt} after: ${date} from: ${uid}` }
         ];
       } else if (activeRoleTab === 'supervisor') {
         items = [
-          { label: 'تقارير الإشراف', cmd: `from: ${uid} in: ${rSup} after: ${date}` },
-          { label: 'ساعات البوت', cmd: `mentions: ${uid} in: ${rBot} after: ${date}` }
+          { label: 'تقارير الإشراف', cmd: `in: ${rSup} after: ${date} from: ${uid}` },
+          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} mentions: ${uid}` }
         ];
       } else if (activeRoleTab === 'certified') {
         items = [
-          { label: 'دفتر حضور المعتمد', cmd: `from: ${uid} in: ${rCert} after: ${date}` },
-          { label: 'تقارير الإشراف', cmd: `from: ${uid} in: ${rSup} after: ${date}` }
+          { label: 'دفتر حضور المعتمد', cmd: `in: ${rCert} after: ${date} from: ${uid}` },
+          { label: 'تقارير الإشراف', cmd: `in: ${rSup} after: ${date} from: ${uid}` }
         ];
       } else {
         items = [
-          { label: 'تواجد الأيام', cmd: `from: ${uid} in: ${rAtt} after: ${date}` },
-          { label: 'ساعات البوت', cmd: `mentions: ${uid} in: ${rBot} after: ${date}` }
+          { label: 'تواجد الأيام', cmd: `in: ${rAtt} after: ${date} from: ${uid}` },
+          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} mentions: ${uid}` }
         ];
       }
 
       document.getElementById('discordCommandsContainer').innerHTML = items.map(it => `
-        <div class="space-y-1">
+        <div class="space-y-1.5">
           <div class="text-xs font-extrabold text-rose-500">${it.label}</div>
-          <div class="flex items-center gap-2">
-            <input readonly value="${it.cmd}" dir="ltr" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-black/40 border border-black/10 dark:border-white/10 text-xs font-mono text-left" />
-            <button onclick="copyText('${it.cmd.replace(/'/g, "\\'")}', 'تم نسخ أمر البحث')" class="px-4 py-2.5 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors shrink-0">نسخ</button>
+          <div class="flex items-center gap-2.5">
+            <input readonly value="${it.cmd}" dir="ltr" class="flex-1 px-4 py-3 rounded-xl bg-black/5 dark:bg-[#0b1018] border border-black/10 dark:border-white/10 text-xs sm:text-[13px] font-mono text-left text-slate-800 dark:text-slate-100 focus:outline-none" />
+            <button type="button" onclick="copyText('${it.cmd.replace(/'/g, "\\'")}', 'تم نسخ أمر البحث')" class="px-5 py-3 rounded-xl bg-black/10 dark:bg-[#171e2b] hover:bg-rose-600 text-slate-800 dark:text-white hover:text-white border border-black/10 dark:border-white/15 text-xs sm:text-sm font-extrabold transition-colors shrink-0">نسخ</button>
           </div>
         </div>
       `).join('');
@@ -1915,16 +2592,77 @@
     }
 
     function loadSampleLogs(scope) {
-      const sample = [
-        '[MB7] محمد الدرعاوي — 12/22/2026 4:17 PM',
-        'تسجيل دخول',
-        '[MB7] محمد الدرعاوي — 12/22/2026 6:46 PM',
-        'تسجيل خروج',
-        '[MB7] محمد الدرعاوي — 12/17/2026 8:17 PM',
-        'تسجيل دخول',
-        '[MB7] محمد الدرعاوي — 12/17/2026 11:52 PM',
-        'تسجيل خروج'
-      ].join('\n');
+      if (scope === 'bot') {
+        const botSample = [
+          'تم تسجيل خروجك بنجاح',
+          'اسم الموظف:',
+          '@[E-244] حسن جنيد',
+          'الرتبة الحالية:',
+          'مستوى 4',
+          'سجل دخول:',
+          '9:13 PM',
+          'سجل خروج:',
+          '10:57 PM',
+          'مجموع وقت المباشرة:',
+          '1 h, 42 min',
+          'إدارة القطاعات•Yesterday at 10:57 PM',
+          'مقاطعة بوليتو',
+          'APP',
+          ' — 12/22/2026 11:15 PM',
+          'تم تسجيل خروجك بنجاح',
+          'اسم الموظف:',
+          '@[E-244] حسن جنيد',
+          'الرتبة الحالية:',
+          'مستوى 4',
+          'سجل دخول:',
+          '8:31 PM',
+          'سجل خروج:',
+          '11:15 PM',
+          'مجموع وقت المباشرة:',
+          '2 h, 43 min',
+          'إدارة القطاعات•12/22/2026 11:15 PM',
+          'مقاطعة بوليتو',
+          'APP',
+          ' — 12/21/2026 11:00 PM',
+          'تم تسجيل خروجك بنجاح',
+          'اسم الموظف:',
+          '@[E-244] حسن جنيد',
+          'الرتبة الحالية:',
+          'مستوى 4',
+          'مجموع وقت المباشرة:',
+          '2 h, 6 min',
+          'إدارة القطاعات•12/21/2026 11:00 PM'
+        ].join('\n');
+        document.getElementById('logsInput-bot').value = botSample;
+        analyzeBotLogs();
+        return;
+      }
+
+      const sample = scope === 'admin'
+        ? [
+            '[MB7] محمد الدرعاوي — 12/22/2026 4:00 PM',
+            'تسجيل دخول',
+            '[MB7] محمد الدرعاوي — 12/22/2026 7:30 PM',
+            'تسجيل خروج',
+            '[MB7] محمد الدرعاوي — 12/21/2026 8:00 PM',
+            'تسجيل دخول',
+            '[MB7] محمد الدرعاوي — 12/21/2026 10:15 PM',
+            'تسجيل خروج',
+            '[MB7] محمد الدرعاوي — 12/20/2026 5:00 PM',
+            'تسجيل دخول',
+            '[MB7] محمد الدرعاوي — 12/20/2026 8:10 PM',
+            'تسجيل خروج'
+          ].join('\n')
+        : [
+            '[MB7] محمد الدرعاوي — 12/22/2026 4:17 PM',
+            'تسجيل دخول',
+            '[MB7] محمد الدرعاوي — 12/22/2026 6:46 PM',
+            'تسجيل خروج',
+            '[MB7] محمد الدرعاوي — 12/17/2026 8:17 PM',
+            'تسجيل دخول',
+            '[MB7] محمد الدرعاوي — 12/17/2026 11:52 PM',
+            'تسجيل خروج'
+          ].join('\n');
       document.getElementById('logsInput-' + scope).value = sample;
       analyzeLogs(scope);
     }
@@ -1943,6 +2681,8 @@
         return;
       }
 
+      const isAdmin = scope === 'admin';
+      const ADMIN_TWO_DAYS_MINS = 180; // 3 ساعات = يومين
       const MAX_SESSION_MINS = MAX_SESSION_HOURS * 60;
       const shifts = [];
       const uncountedReasons = [];
@@ -2000,35 +2740,71 @@
       });
 
       let countedDays = 0;
+      let adminDoubleDays = 0;
+      let adminSingleDays = 0;
+
       Object.entries(dayTotals).forEach(([date, mins]) => {
-        if (mins >= MIN_MINUTES_PER_DAY) {
-          countedDays++;
+        if (isAdmin) {
+          if (mins >= ADMIN_TWO_DAYS_MINS) {
+            countedDays += 2;
+            adminDoubleDays++;
+          } else if (mins >= MIN_MINUTES_PER_DAY) {
+            countedDays += 1;
+            adminSingleDays++;
+          } else {
+            uncountedReasons.push({
+              date,
+              reason: `إجمالي التواجد في هذا اليوم أقل من ساعة (${formatDurationAr(mins)})`
+            });
+          }
         } else {
-          uncountedReasons.push({
-            date,
-            reason: `إجمالي التواجد في هذا اليوم أقل من ساعة (${formatDurationAr(mins)})`
-          });
+          if (mins >= MIN_MINUTES_PER_DAY) {
+            countedDays++;
+          } else {
+            uncountedReasons.push({
+              date,
+              reason: `إجمالي التواجد في هذا اليوم أقل من ساعة (${formatDurationAr(mins)})`
+            });
+          }
         }
       });
 
-      const summaryText = [
-        '**ملخص رصد الحضور — الهلال الأحمر (بوليتو)**',
-        `• إجمالي الساعات: **${formatDurationAr(totalMins)}**`,
-        `• إجمالي أيام الحضور المحتسبة (ساعة+): **${countedDays} يوم**`,
-        `• عدد المناوبات المكتملة: **${shifts.length}**`
-      ].join('\n');
+      const summaryText = isAdmin
+        ? [
+            '**ملخص رصد حضور الإدارة — الهلال الأحمر (بوليتو)**',
+            `• إجمالي الساعات: **${formatDurationAr(totalMins)}**`,
+            `• إجمالي الأيام المحتسبة: **${countedDays} يوم**`,
+            `• أيام 3 ساعات فأكثر (تُحتسب يومين): **${adminDoubleDays}**`,
+            `• أيام أقل من 3 ساعات (تُحتسب يوماً واحداً): **${adminSingleDays}**`
+          ].join('\n')
+        : [
+            '**ملخص رصد الحضور — الهلال الأحمر (بوليتو)**',
+            `• إجمالي الساعات: **${formatDurationAr(totalMins)}**`,
+            `• إجمالي أيام الحضور المحتسبة (ساعة+): **${countedDays} يوم**`,
+            `• عدد المناوبات المكتملة: **${shifts.length}**`
+          ].join('\n');
 
       out.classList.remove('hidden');
       out.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-2'} gap-3">
           <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
             <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي الساعات</div>
             <div class="text-2xl font-black text-emerald-500 mt-1">${formatDurationAr(totalMins)}</div>
           </div>
           <div class="p-4 rounded-xl bg-black/5 dark:bg-black/35 border border-black/10 dark:border-white/10 text-center">
-            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">إجمالي أيام الحضور (ساعة+)</div>
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">${isAdmin ? 'إجمالي الأيام المحتسبة (إدارة)' : 'إجمالي أيام الحضور (ساعة+)'}</div>
             <div class="text-2xl font-black text-rose-500 mt-1">${countedDays} يوم</div>
           </div>
+          ${isAdmin ? `
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-center">
+              <div class="text-xs font-bold text-emerald-500">أيام 3 ساعات+ (×2)</div>
+              <div class="text-2xl font-black text-emerald-400 mt-1">${adminDoubleDays}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/25 text-center">
+              <div class="text-xs font-bold text-sky-400">أيام أقل من 3 ساعات (×1)</div>
+              <div class="text-2xl font-black text-sky-400 mt-1">${adminSingleDays}</div>
+            </div>
+          ` : ''}
         </div>
 
         ${uncountedReasons.length > 0 ? `
@@ -2058,20 +2834,33 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-black/5 dark:divide-white/5">
-              ${shifts.map((s, i) => `
-                <tr class="hover:bg-black/5 dark:hover:bg-white/5">
-                  <td class="p-3 font-bold">${i + 1}</td>
-                  <td class="p-3 font-mono">${s.date}</td>
-                  <td class="p-3 font-mono">${formatTime12(s.inTime)}</td>
-                  <td class="p-3 font-mono">${formatTime12(s.outTime)}</td>
-                  <td class="p-3 font-bold">${formatDurationAr(s.mins)}</td>
-                  <td class="p-3">
-                    ${s.mins >= MIN_MINUTES_PER_DAY
-                      ? '<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 font-extrabold text-[11px]">محتسب</span>'
-                      : '<span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-500 font-extrabold text-[11px]">أقل من ساعة</span>'}
-                  </td>
-                </tr>
-              `).join('')}
+              ${shifts.map((s, i) => {
+                let statusBadge = '';
+                if (isAdmin) {
+                  const dayTotal = dayTotals[s.date] || s.mins;
+                  if (dayTotal >= ADMIN_TWO_DAYS_MINS) {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 font-extrabold text-[11px]">يومان (3 ساعات+)</span>';
+                  } else if (dayTotal >= MIN_MINUTES_PER_DAY) {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-400 font-extrabold text-[11px]">يوم واحد (أقل من 3 س)</span>';
+                  } else {
+                    statusBadge = '<span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-500 font-extrabold text-[11px]">أقل من ساعة</span>';
+                  }
+                } else {
+                  statusBadge = s.mins >= MIN_MINUTES_PER_DAY
+                    ? '<span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 font-extrabold text-[11px]">محتسب</span>'
+                    : '<span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-500 font-extrabold text-[11px]">أقل من ساعة</span>';
+                }
+                return `
+                  <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+                    <td class="p-3 font-bold">${i + 1}</td>
+                    <td class="p-3 font-mono">${s.date}</td>
+                    <td class="p-3 font-mono">${formatTime12(s.inTime)}</td>
+                    <td class="p-3 font-mono">${formatTime12(s.outTime)}</td>
+                    <td class="p-3 font-bold">${formatDurationAr(s.mins)}</td>
+                    <td class="p-3">${statusBadge}</td>
+                  </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -2083,18 +2872,1077 @@
     }
 
     // =========================================================================
+    // 6B. BOT HOURS ANALYZER (مقاطعة بوليتو / إدارة القطاعات APP)
+    // =========================================================================
+    function parseDurationStringToMins(str) {
+      if (!str) return null;
+      // Match "1 h, 42 min" or "2h 6m" or "0 h, 45 min"
+      const enHM = str.match(/(\d+)\s*h(?:ours?)?\s*,?\s*(\d+)\s*m(?:in(?:s|utes?)?)?/i);
+      if (enHM) return Number(enHM[1]) * 60 + Number(enHM[2]);
+
+      // Match Arabic "2 س 43 د" or "2 ساعة و 43 دقيقة"
+      const arHM = str.match(/(\d+)\s*(?:ساعة|ساعات|س)\s*(?:و\s*|,?\s*)?(\d+)\s*(?:دقيقة|دقائق|د)/);
+      if (arHM) return Number(arHM[1]) * 60 + Number(arHM[2]);
+
+      // Match hours only or minutes only
+      const enHOnly = str.match(/(\d+(?:\.\d+)?)\s*h(?:ours?)?\b/i);
+      if (enHOnly) return Math.round(Number(enHOnly[1]) * 60);
+
+      const enMOnly = str.match(/(\d+)\s*m(?:in(?:s|utes?)?)?\b/i);
+      if (enMOnly) return Number(enMOnly[1]);
+
+      const arHOnly = str.match(/(\d+(?:\.\d+)?)\s*(?:ساعة|ساعات|س)\b/);
+      if (arHOnly) return Math.round(Number(arHOnly[1]) * 60);
+
+      const arMOnly = str.match(/(\d+)\s*(?:دقيقة|دقائق|د)\b/);
+      if (arMOnly) return Number(arMOnly[1]);
+
+      return null;
+    }
+
+    function extractDurationMinutesFromBlock(blockText) {
+      // Priority 1: Exact "مجموع وقت المباشرة:" field (same line or next line)
+      const directMatch = blockText.match(/مجموع\s*وقت\s*المباشرة\s*:?\s*(?:\r?\n\s*)?([^\r\n]+)/);
+      if (directMatch) {
+        const mins = parseDurationStringToMins(directMatch[1]);
+        if (mins !== null) return mins;
+      }
+
+      // Priority 2: Other explicit duration labels
+      const altMatch = blockText.match(/(?:مدة\s*المباشرة|الوقت\s*المستغرق)\s*:?\s*(?:\r?\n\s*)?([^\r\n]+)/);
+      if (altMatch) {
+        const mins = parseDurationStringToMins(altMatch[1]);
+        if (mins !== null) return mins;
+      }
+
+      // Priority 3: HH:MM:SS next to duration label
+      const hms = blockText.match(/(?:المدة|مدة|المباشرة)[^\n\d]*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (hms) return Number(hms[1]) * 60 + Number(hms[2]) + (hms[3] ? Math.round(Number(hms[3]) / 60) : 0);
+
+      return null;
+    }
+
+    function parseBotTimestampText(str, now) {
+      if (!str) return null;
+      const clean = str.trim();
+      const re = new RegExp(String.raw`(?:(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{1,2}-\d{1,2}),?\s*|(Yesterday at|Today at|أمس|اليوم)\s*(?:الساعة\s*)?)?` + TIME, 'i');
+      const m = clean.match(re);
+      if (!m) return null;
+      return makeDate(m[1], m[2], m[3], m[4], m[5], now);
+    }
+
+    function analyzeBotLogs() {
+      const raw = (document.getElementById('logsInput-bot')?.value || '').trim();
+      const out = document.getElementById('logsResult-bot');
+      if (!raw) {
+        showToast('يرجى لصق رسائل البوت أولاً');
+        return;
+      }
+
+      const cleaned = raw.replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g, '');
+      const lines = cleaned.split(/\r?\n/);
+
+      // Split into message blocks (handles starting mid-message at "تم تسجيل خروجك بنجاح" as well as "مقاطعة بوليتو")
+      const blocks = [];
+      let currentBlock = [];
+      let currentHasStatus = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        const isStatusLine = /^تم\s*تسجيل\s*(خروجك|دخولك)\s*بنجاح/.test(line);
+        const isBotHeader = line === 'مقاطعة بوليتو';
+
+        if ((isBotHeader && currentBlock.length > 0) || (isStatusLine && currentHasStatus)) {
+          blocks.push(currentBlock);
+          currentBlock = [];
+          currentHasStatus = false;
+        }
+
+        currentBlock.push(line);
+        if (isStatusLine) currentHasStatus = true;
+      }
+      if (currentBlock.length > 0) blocks.push(currentBlock);
+
+      const now = new Date();
+      const parsedBlocks = [];
+
+      for (const bLines of blocks) {
+        const text = bLines.join('\n');
+        let tsDate = null;
+        let tsLabel = '';
+
+        // 1) Try footer timestamp first ("إدارة القطاعات•12/22/2026 11:15 PM" or "إدارة القطاعات•Yesterday at 10:57 PM")
+        for (const l of bLines) {
+          const footerMatch = l.match(/إدارة\s*القطاعات\s*[•·\-]\s*(.+)$/);
+          if (footerMatch) {
+            tsLabel = footerMatch[1].trim();
+            tsDate = parseBotTimestampText(tsLabel, now);
+            break;
+          }
+        }
+
+        // 2) Fallback to Discord message header timestamp (" — 12/22/2026 11:15 PM")
+        if (!tsLabel) {
+          for (const l of bLines) {
+            let m;
+            if ((m = l.match(HEADER))) {
+              tsDate = makeDate(m[1], m[2], m[3], m[4], m[5], now);
+              tsLabel = l.replace(/^.*?[—–-]\s*/, '').trim();
+              break;
+            }
+            if ((m = l.match(INLINE_DATE_TIME))) {
+              tsDate = makeDate(m[1], null, m[2], m[3], m[4], now);
+              tsLabel = m[0].trim();
+              break;
+            }
+          }
+        }
+
+        // Extract rank
+        let rank = 'غير محدد';
+        for (let i = 0; i < bLines.length; i++) {
+          const l = bLines[i];
+          if (/الرتبة\s*الحالية/.test(l)) {
+            const inlineRank = l.replace(/.*الرتبة\s*الحالية\s*:?/, '').trim();
+            if (inlineRank && inlineRank !== ':') {
+              rank = inlineRank;
+            } else if (bLines[i + 1]) {
+              rank = bLines[i + 1].trim();
+            }
+            break;
+          }
+        }
+        if (rank === 'غير محدد') {
+          const rMatch = text.match(/(مستوى\s*\d+|متدرب|مشرف\s*ميداني|إشراف\s*عام|قائد|نائب)/);
+          if (rMatch) rank = rMatch[1];
+        }
+
+        const isOut = /تم\s*تسجيل\s*خروجك|مجموع\s*وقت\s*المباشرة/.test(text);
+        const isIn = /تم\s*تسجيل\s*دخولك/.test(text) && !isOut;
+        const explicitMins = extractDurationMinutesFromBlock(text);
+
+        if (isOut || isIn) {
+          parsedBlocks.push({
+            type: isOut ? 'out' : 'in',
+            time: tsDate,
+            label: tsLabel || (tsDate ? `${formatDateYMD(tsDate)} ${formatTime12(tsDate)}` : '—'),
+            rank,
+            explicitMins
+          });
+        }
+      }
+
+      // Sort chronologically (oldest -> newest)
+      const chrono = [...parsedBlocks].sort((a, b) => {
+        if (a.time && b.time) return a.time - b.time;
+        return 0;
+      });
+
+      const checkouts = [];
+      let totalOutMessages = 0;
+      let lastIn = null;
+
+      for (const item of chrono) {
+        if (item.type === 'in') {
+          lastIn = item;
+        } else if (item.type === 'out') {
+          totalOutMessages++;
+          let mins = item.explicitMins;
+          if (mins === null && lastIn && lastIn.time && item.time) {
+            let diff = (item.time - lastIn.time) / 60000;
+            if (diff < 0) diff += 24 * 60;
+            if (diff > 0 && diff <= MAX_SESSION_HOURS * 60) {
+              mins = Math.round(diff);
+            }
+            lastIn = null;
+          } else if (mins !== null) {
+            lastIn = null;
+          }
+
+          if (mins !== null && mins >= 0) {
+            checkouts.push({
+              label: item.label,
+              time: item.time,
+              rank: item.rank,
+              mins
+            });
+          }
+        }
+      }
+
+      if (checkouts.length === 0) {
+        showToast('لم يتم العثور على رسائل خروج صالحة في السجل');
+        return;
+      }
+
+      // Determine current rank from the latest message
+      const latestItem = chrono[chrono.length - 1];
+      const currentRank = (latestItem && latestItem.rank !== 'غير محدد')
+        ? latestItem.rank
+        : checkouts[checkouts.length - 1].rank;
+
+      // Total minutes across all ranks
+      const allRanksMins = checkouts.reduce((sum, c) => sum + c.mins, 0);
+
+      // Total minutes from the start of the current rank (contiguous from latest backwards)
+      let currentRankMins = 0;
+      for (let i = checkouts.length - 1; i >= 0; i--) {
+        if (checkouts[i].rank === currentRank || currentRank === 'غير محدد') {
+          currentRankMins += checkouts[i].mins;
+        } else {
+          break;
+        }
+      }
+
+      // Display list newest-first (matching the screenshot)
+      const displayList = [...checkouts].reverse();
+
+      const botSummaryCopy = [
+        '**ملخص رصد ساعات البوت — الهلال الأحمر (بوليتو)**',
+        `• الرتبة الحالية: **${currentRank}**`,
+        `• رسائل الخروج المحسوبة: **${checkouts.length} / ${totalOutMessages}**`,
+        `• ساعات المباشرة من أول الرتبة الحالية: **${formatDurationAr(currentRankMins)}**`,
+        `• الإجمالي بكل الرتب: **${formatDurationAr(allRanksMins)}**`
+      ].join('\n');
+
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <!-- 4 KPI Cards matching the screenshot -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-2xl bg-black/5 dark:bg-[#0d131f] border border-black/10 dark:border-white/10 text-center flex flex-col justify-center min-h-[104px]">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">الرتبة الحالية</div>
+            <div class="text-xl sm:text-2xl font-black text-rose-500 mt-1.5">${currentRank}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/5 dark:bg-[#0d131f] border border-black/10 dark:border-white/10 text-center flex flex-col justify-center min-h-[104px]">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">رسائل الخروج المحسوبة</div>
+            <div class="text-xl sm:text-2xl font-black text-rose-500 mt-1.5" dir="ltr">${checkouts.length} / ${totalOutMessages}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/5 dark:bg-[#0d131f] border border-black/10 dark:border-white/10 text-center flex flex-col justify-center min-h-[104px]">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">ساعات المباشرة من أول الرتبة الحالية</div>
+            <div class="text-xl sm:text-2xl font-black text-rose-500 mt-1.5">${formatDurationAr(currentRankMins)}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/5 dark:bg-[#0d131f] border border-black/10 dark:border-white/10 text-center flex flex-col justify-center min-h-[104px]">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">الإجمالي بكل الرتب</div>
+            <div class="text-xl sm:text-2xl font-black text-rose-500 mt-1.5">${formatDurationAr(allRanksMins)}</div>
+          </div>
+        </div>
+
+        <!-- Checkout Messages & Duration List -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="text-sm font-extrabold text-rose-500 flex items-center gap-2">
+              <span>📋</span>
+              <span>رسائل الخروج ومدة كل مباشرة</span>
+            </h5>
+            <button onclick="copyText(\`${botSummaryCopy.replace(/`/g, '\\`')}\`, 'تم نسخ ملخص ساعات البوت')" class="px-3.5 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-rose-600 hover:text-white text-xs font-extrabold transition-colors">
+              نسخ الملخص للديسكورد
+            </button>
+          </div>
+
+          <div class="space-y-2 max-h-[420px] overflow-y-auto pl-1">
+            ${displayList.map(item => `
+              <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-black/5 dark:bg-[#0d131f] border border-black/10 dark:border-white/10 border-r-2 border-r-rose-500">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="text-xs font-mono text-slate-600 dark:text-slate-300" dir="ltr">${item.label}</span>
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${item.rank}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-500 border border-rose-500/25 text-xs font-extrabold shrink-0">${formatDurationAr(item.mins)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6C. TAB 1B: نظام متابعة المباشرة السحابي (SUPABASE MONITOR SYSTEM)
+    // =========================================================================
+    const MON_SUPABASE_URL = "https://wlnkkogjelobdbuxmpxp.supabase.co";
+    const MON_SUPABASE_ANON_KEY = "sb_publishable_hZWGHClJtT6EZuTWK0q2ZQ_PwIggCBM";
+    const monDb = window.supabase && typeof window.supabase.createClient === "function"
+      ? window.supabase.createClient(MON_SUPABASE_URL, MON_SUPABASE_ANON_KEY)
+      : null;
+
+    const MON_ADMIN_USER = "admin";
+    const MON_ADMIN_PASS = "admin123";
+
+    let monMembersCache = [];
+    let monPendingDeleteId = null;
+    const monAlertTimers = {};
+
+    function monEscapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function monHideAlert(id) {
+      if (monAlertTimers[id]) {
+        clearTimeout(monAlertTimers[id]);
+        delete monAlertTimers[id];
+      }
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function monShowAlert(id, msg, type = "error") {
+      if (monAlertTimers[id]) {
+        clearTimeout(monAlertTimers[id]);
+        delete monAlertTimers[id];
+      }
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = type === "success"
+        ? "p-3 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-200"
+        : "p-3 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-200";
+      if (type === "success") {
+        monAlertTimers[id] = setTimeout(() => { el.classList.add("hidden"); }, 4500);
+      }
+    }
+
+    function monFormatSupabaseError(error) {
+      if (!error) return "حدث خطأ غير معروف.";
+      const code = error.code ? `[${error.code}] ` : "";
+      const message = error.message || String(error);
+      if (error.code === "23505") return "اسم المستخدم مسجل مسبقاً.";
+      if (error.code === "42P01" || /could not find the table|does not exist/i.test(message)) {
+        return `جدول members غير موجود في Supabase.\nالتفاصيل: ${code}${message}\nالحل: شغّل كود SQL لإنشاء الجدول في SQL Editor.`;
+      }
+      if (error.code === "42501" || /row-level security|permission denied/i.test(message)) {
+        return `الصلاحية مرفوضة من Supabase (RLS مفعّل أو الصلاحيات ناقصة).\nالتفاصيل: ${code}${message}\nالحل: شغّل أوامر تعطيل RLS و GRANT في SQL Editor.`;
+      }
+      const hint = error.hint ? `\nتلميح: ${error.hint}` : "";
+      const details = error.details ? `\nتفاصيل: ${error.details}` : "";
+      return `خطأ: ${code}${message}${details}${hint}`;
+    }
+
+    function monToDateTimeLocal(val) {
+      if (!val) return "";
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val) && !/[Z+]|-\d{2}:\d{2}$/.test(val.slice(10))) {
+        return val.slice(0, 16);
+      }
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return val;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function monOpenSection(sectionId) {
+      ["monLoginSection", "monAdminSection", "monMemberSection"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== sectionId);
+      });
+    }
+
+    function monLogout() {
+      const form = document.getElementById("monLoginForm");
+      if (form) form.reset();
+      monHideAlert("monLoginAlert");
+      monHideAlert("monAdminAlert");
+      document.getElementById("monAnalysisResult")?.classList.add("hidden");
+      document.getElementById("monDetailsTableWrap")?.classList.add("hidden");
+      document.getElementById("monToggleDetailsBtn")?.classList.add("hidden");
+      monOpenSection("monLoginSection");
+    }
+
+    async function monLoadMembers() {
+      const tbody = document.getElementById("monMembersTableBody");
+      if (!tbody) return;
+      if (!monDb) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-400">تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">جاري جلب قائمة الأعضاء من السيرفر السحابي...</td></tr>';
+      try {
+        const { data, error } = await monDb
+          .from("members")
+          .select("*")
+          .order("id", { ascending: false });
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-400 whitespace-pre-line">${monEscapeHtml(monFormatSupabaseError(error))}</td></tr>`;
+          return;
+        }
+        monMembersCache = data || [];
+        monPendingDeleteId = null;
+        monRenderMembersTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-400">خطأ في الاتصال بالخادم: ${monEscapeHtml(err.message || err)}</td></tr>`;
+      }
+    }
+
+    function monEditMember(id) {
+      const m = monMembersCache.find(item => String(item.id) === String(id));
+      if (!m) return;
+      monHideAlert("monAdminAlert");
+      document.getElementById("monEditId").value = m.id;
+      document.getElementById("monMemberUser").value = m.username;
+      document.getElementById("monMemberPass").value = m.password;
+      document.getElementById("monShiftStart").value = monToDateTimeLocal(m.shift_start);
+      document.getElementById("monShiftEnd").value = monToDateTimeLocal(m.shift_end);
+      document.getElementById("monFormTitle").textContent = "تعديل بيانات العضو";
+      document.getElementById("monSaveMemberBtn").textContent = "حفظ التعديلات سحابياً";
+      document.getElementById("monCancelEditBtn").classList.remove("hidden");
+    }
+
+    async function monDeleteMember(id) {
+      if (String(monPendingDeleteId) !== String(id)) {
+        monPendingDeleteId = id;
+        monRenderMembersTable();
+        showToast("اضغط على «تأكيد الحذف» مرة أخرى لإتمام الحذف");
+        return;
+      }
+      monPendingDeleteId = null;
+      monHideAlert("monAdminAlert");
+      if (!monDb) {
+        monShowAlert("monAdminAlert", "تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.");
+        return;
+      }
+      try {
+        const { error } = await monDb.from("members").delete().eq("id", id);
+        if (error) {
+          monShowAlert("monAdminAlert", monFormatSupabaseError(error));
+          return;
+        }
+        monShowAlert("monAdminAlert", "تم حذف العضو بنجاح.", "success");
+        await monLoadMembers();
+      } catch (err) {
+        monShowAlert("monAdminAlert", `خطأ في الاتصال بالخادم: ${err.message || err}`);
+      }
+    }
+
+    function monResetMemberForm() {
+      document.getElementById("monMemberForm")?.reset();
+      document.getElementById("monEditId").value = "";
+      document.getElementById("monFormTitle").textContent = "إنشاء حساب عضو جديد سحابياً";
+      document.getElementById("monSaveMemberBtn").textContent = "إضافة العضو وتحديد الصلاحية سحابياً";
+      document.getElementById("monCancelEditBtn").classList.add("hidden");
+    }
+
+    function monFormatDate(dt) {
+      if (!dt) return "-";
+      return new Date(dt).toLocaleString("ar-SA", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function monGetStatusBadge(start, end) {
+      const now = new Date();
+      if (now < new Date(start)) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400">لم تبدأ</span>';
+      if (now > new Date(end)) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400">منتهية</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">نشط الآن</span>';
+    }
+
+    function monRenderMembersTable() {
+      const tbody = document.getElementById("monMembersTableBody");
+      if (!tbody) return;
+      if (!monMembersCache.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا يوجد أعضاء مسجلون حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = monMembersCache.map(m => {
+        const safeId = monEscapeHtml(String(m.id));
+        const isConfirming = String(monPendingDeleteId) === String(m.id);
+        return `
+          <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+            <td class="p-3 font-extrabold dark:text-white text-slate-900">${monEscapeHtml(m.username)}</td>
+            <td class="p-3 font-mono">${monEscapeHtml(m.password)}</td>
+            <td class="p-3">${monFormatDate(m.shift_start)}</td>
+            <td class="p-3">${monFormatDate(m.shift_end)}</td>
+            <td class="p-3">${monGetStatusBadge(m.shift_start, m.shift_end)}</td>
+            <td class="p-3 flex items-center gap-1.5">
+              <button type="button" onclick="monEditMember('${safeId}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 hover:bg-amber-500 hover:text-black border border-amber-500/40 transition-colors">تعديل</button>
+              <button type="button" onclick="monDeleteMember('${safeId}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${isConfirming ? 'bg-red-600 text-white' : 'bg-red-500/15 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/40'} transition-colors">${isConfirming ? 'تأكيد الحذف؟' : 'حذف'}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function monParseDiscordDateTime(line) {
+      const now = new Date();
+      const baseToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let m = line.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (m) {
+        let month = parseInt(m[1], 10) - 1;
+        let day = parseInt(m[2], 10);
+        let year = parseInt(m[3], 10);
+        let hour = parseInt(m[4], 10);
+        let min = parseInt(m[5], 10);
+        let period = (m[6] || "").toUpperCase();
+        if (period === "PM" && hour < 12) hour += 12;
+        if (period === "AM" && hour === 12) hour = 0;
+        const dt = new Date(year, month, day, hour, min);
+        return {
+          dateObj: dt,
+          dateKey: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+          timeText: `${m[4]}:${m[5]} ${period}`.trim()
+        };
+      }
+
+      m = line.match(/Yesterday\s+at\s+(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (m) {
+        let hour = parseInt(m[1], 10);
+        let min = parseInt(m[2], 10);
+        let period = (m[3] || "").toUpperCase();
+        if (period === "PM" && hour < 12) hour += 12;
+        if (period === "AM" && hour === 12) hour = 0;
+        const dt = new Date(baseToday);
+        dt.setDate(dt.getDate() - 1);
+        dt.setHours(hour, min, 0, 0);
+        const dateKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        return { dateObj: dt, dateKey, timeText: `${m[1]}:${m[2]} ${period}`.trim() };
+      }
+
+      m = line.match(/(?:Today\s+at\s+)?(\d{1,2}):(\d{2})\s*(AM|PM|ص|م)/i);
+      if (m) {
+        let hour = parseInt(m[1], 10);
+        let min = parseInt(m[2], 10);
+        let period = (m[3] || "").toUpperCase();
+        if ((period === "PM" || period === "م") && hour < 12) hour += 12;
+        if ((period === "AM" || period === "ص") && hour === 12) hour = 0;
+        const dt = new Date(baseToday);
+        dt.setHours(hour, min, 0, 0);
+        const dateKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        return { dateObj: dt, dateKey, timeText: `${m[1]}:${m[2]} ${period}`.trim() };
+      }
+
+      return null;
+    }
+
+    function monFormatDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h}س ${m}د`;
+      if (h > 0) return `${h}س`;
+      return `${m}د`;
+    }
+
+    function monAnalyzeData() {
+      const raw = document.getElementById("monLogInput").value.trim();
+      if (!raw) {
+        showToast("يرجى لصق السجل أولاً");
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.replace(/^[-•\s]+/, "").trim()).filter(Boolean);
+      const events = [];
+      let pendingTime = null;
+
+      for (const line of lines) {
+        const parsedTime = monParseDiscordDateTime(line);
+        if (parsedTime) pendingTime = parsedTime;
+        const isIn = /تسجيل دخول|دخول|مباشرة|بدء/i.test(line);
+        const isOut = /تسجيل خروج|خروج|انصراف|انتهاء/i.test(line);
+
+        if ((isIn || isOut) && pendingTime) {
+          events.push({
+            type: isIn ? "in" : "out",
+            dateObj: pendingTime.dateObj,
+            dateKey: pendingTime.dateKey,
+            timeText: pendingTime.timeText,
+            status: "غير مكتمل",
+            badgeCls: "bg-red-500/20 text-red-400"
+          });
+          pendingTime = null;
+        }
+      }
+
+      events.sort((a, b) => a.dateObj - b.dateObj);
+
+      let inCount = 0;
+      let outCount = 0;
+      let totalMinutes = 0;
+      let openShift = null;
+      const allDaysSet = new Set();
+      const completedDaysSet = new Set();
+
+      events.forEach(ev => {
+        allDaysSet.add(ev.dateKey);
+        if (ev.type === "in") {
+          inCount++;
+          openShift = ev;
+        } else if (ev.type === "out") {
+          outCount++;
+          if (openShift) {
+            const diffMin = Math.round((ev.dateObj - openShift.dateObj) / 60000);
+            if (diffMin >= 60 && diffMin <= 1440) {
+              totalMinutes += diffMin;
+              const dur = monFormatDuration(diffMin);
+              openShift.status = `مكتمل ✅ (${dur})`;
+              openShift.badgeCls = "bg-emerald-500/20 text-emerald-400";
+              ev.status = `مكتمل ✅ (${dur})`;
+              ev.badgeCls = "bg-emerald-500/20 text-emerald-400";
+              completedDaysSet.add(openShift.dateKey);
+            } else if (diffMin >= 0 && diffMin < 60) {
+              const dur = monFormatDuration(diffMin);
+              openShift.status = `أقل من ساعة ❌ (${dur})`;
+              openShift.badgeCls = "bg-amber-500/20 text-amber-400";
+              ev.status = `أقل من ساعة ❌ (${dur})`;
+              ev.badgeCls = "bg-amber-500/20 text-amber-400";
+            }
+            openShift = null;
+          }
+        }
+      });
+
+      const completedDays = completedDaysSet.size;
+      const incompleteDays = allDaysSet.size - completedDays;
+      const totalHrs = Math.floor(totalMinutes / 60);
+      const remMins = totalMinutes % 60;
+
+      document.getElementById("monStatIn").textContent = inCount;
+      document.getElementById("monStatOut").textContent = outCount;
+      document.getElementById("monStatDays").textContent = `${completedDays} يوم`;
+      document.getElementById("monStatDaysSub").textContent = `إجمالي الأيام بالسجل: ${allDaysSet.size} | غير محسوب: ${incompleteDays}`;
+      document.getElementById("monStatHours").textContent = `${totalHrs} ساعة و ${remMins} دقيقة`;
+
+      const displayEvents = [...events].reverse();
+      document.getElementById("monAnalysisTableBody").innerHTML = displayEvents.map((ev, idx) => `
+        <tr class="hover:bg-black/5 dark:hover:bg-white/5">
+          <td class="p-3 font-bold">${idx + 1}</td>
+          <td class="p-3 font-mono">${ev.dateKey}</td>
+          <td class="p-3">${ev.type === "in" ? "دخول 🟢" : "خروج 🔴"}</td>
+          <td class="p-3 font-mono">${ev.timeText}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${ev.badgeCls}">${ev.status}</span></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("monAnalysisResult").classList.remove("hidden");
+      document.getElementById("monDetailsTableWrap").classList.add("hidden");
+      const toggleBtn = document.getElementById("monToggleDetailsBtn");
+      toggleBtn.classList.remove("hidden");
+      toggleBtn.textContent = "عرض تفاصيل السجل";
+    }
+
+    function monToggleDetailsTable() {
+      const wrap = document.getElementById("monDetailsTableWrap");
+      const btn = document.getElementById("monToggleDetailsBtn");
+      const isHidden = wrap.classList.toggle("hidden");
+      btn.textContent = isHidden ? "عرض تفاصيل السجل" : "إخفاء تفاصيل السجل";
+    }
+
+    function initMonitorSystem() {
+      const loginForm = document.getElementById("monLoginForm");
+      if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          monHideAlert("monLoginAlert");
+
+          const user = document.getElementById("monLoginUser").value.trim();
+          const pass = document.getElementById("monLoginPass").value.trim();
+          const loginBtn = document.getElementById("monLoginBtn");
+
+          if (user === MON_ADMIN_USER && pass === MON_ADMIN_PASS) {
+            monOpenSection("monAdminSection");
+            await monLoadMembers();
+            return;
+          }
+
+          if (!monDb) {
+            monShowAlert("monLoginAlert", "تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.");
+            return;
+          }
+
+          loginBtn.disabled = true;
+          loginBtn.textContent = "جاري التحقق سحابياً...";
+
+          try {
+            const { data, error } = await monDb
+              .from("members")
+              .select("*")
+              .eq("username", user)
+              .eq("password", pass)
+              .maybeSingle();
+
+            if (error) {
+              monShowAlert("monLoginAlert", monFormatSupabaseError(error));
+              return;
+            }
+            if (!data) {
+              monShowAlert("monLoginAlert", "اسم المستخدم أو كلمة المرور غير صحيحة.");
+              return;
+            }
+
+            const now = new Date();
+            const start = new Date(data.shift_start);
+            const end = new Date(data.shift_end);
+
+            if (now < start) {
+              monShowAlert("monLoginAlert", "لم يبدأ وقت نوبتك المسموحة بعد.");
+              return;
+            }
+            if (now > end) {
+              monShowAlert("monLoginAlert", "انتهت صلاحية نوبتك المسموحة، تواصل مع المسؤول.");
+              return;
+            }
+
+            document.getElementById("monCurrentMemberName").textContent = data.username;
+            monOpenSection("monMemberSection");
+          } catch (err) {
+            monShowAlert("monLoginAlert", `خطأ في الاتصال بالخادم: ${err.message || err}`);
+          } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "دخول النظام";
+          }
+        });
+      }
+
+      const memberForm = document.getElementById("monMemberForm");
+      if (memberForm) {
+        memberForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          monHideAlert("monAdminAlert");
+
+          if (!monDb) {
+            monShowAlert("monAdminAlert", "تعذر تحميل مكتبة Supabase. تأكد من اتصال الإنترنت.");
+            return;
+          }
+
+          const editId = document.getElementById("monEditId").value;
+          const username = document.getElementById("monMemberUser").value.trim();
+          const password = document.getElementById("monMemberPass").value.trim();
+          const shift_start = document.getElementById("monShiftStart").value;
+          const shift_end = document.getElementById("monShiftEnd").value;
+          const saveBtn = document.getElementById("monSaveMemberBtn");
+
+          if (new Date(shift_end) <= new Date(shift_start)) {
+            monShowAlert("monAdminAlert", "يجب أن يكون وقت نهاية النوبة بعد وقت البداية.");
+            return;
+          }
+
+          saveBtn.disabled = true;
+          try {
+            if (!editId) {
+              const { error } = await monDb
+                .from("members")
+                .insert([{ username, password, shift_start, shift_end }]);
+              if (error) {
+                monShowAlert("monAdminAlert", monFormatSupabaseError(error));
+                return;
+              }
+              monShowAlert("monAdminAlert", "تمت إضافة العضو وحفظه سحابياً بنجاح.", "success");
+            } else {
+              const { error } = await monDb
+                .from("members")
+                .update({ username, password, shift_start, shift_end })
+                .eq("id", editId);
+              if (error) {
+                monShowAlert("monAdminAlert", monFormatSupabaseError(error));
+                return;
+              }
+              monShowAlert("monAdminAlert", "تم تحديث بيانات العضو سحابياً بنجاح.", "success");
+            }
+            monResetMemberForm();
+            await monLoadMembers();
+          } catch (err) {
+            monShowAlert("monAdminAlert", `خطأ في الاتصال بالخادم: ${err.message || err}`);
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6D. TAB 1C: نتائج الدورة والبرقيات (COURSES & TELEGRAM GENERATOR)
+    // =========================================================================
+    function initCoursesSystem() {
+      const courseDateInput = document.getElementById('crsCourseDate');
+      const rawDataInput = document.getElementById('crsRawDataInput');
+      const processBtn = document.getElementById('crsProcessBtn');
+      const copyResultBtn = document.getElementById('crsCopyResultBtn');
+      const copyTelegramInlineBtn = document.getElementById('crsCopyTelegramInlineBtn');
+      const fillSampleBtn = document.getElementById('crsFillSampleBtn');
+      const clearBtn = document.getElementById('crsClearBtn');
+
+      const statTotal = document.getElementById('crsStatTotal');
+      const statPassed = document.getElementById('crsStatPassed');
+      const statFailed = document.getElementById('crsStatFailed');
+      const statInvalid = document.getElementById('crsStatInvalid');
+
+      const passedTableBody = document.getElementById('crsPassedTableBody');
+      const invalidTableBody = document.getElementById('crsInvalidTableBody');
+      const telegramEmptyState = document.getElementById('crsTelegramEmptyState');
+      const telegramContentWrapper = document.getElementById('crsTelegramContentWrapper');
+      const telegramOutput = document.getElementById('crsTelegramOutput');
+
+      const tabBtns = document.querySelectorAll('.crs-tab-btn');
+      const panels = {
+        passed: document.getElementById('crsPanelPassed'),
+        telegram: document.getElementById('crsPanelTelegram'),
+        invalid: document.getElementById('crsPanelInvalid'),
+      };
+
+      if (!courseDateInput || !rawDataInput) return;
+
+      let currentTelegramText = '';
+
+      // تعيين تاريخ اليوم تلقائياً
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      courseDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+      function switchCrsTab(tabName) {
+        tabBtns.forEach((btn) => {
+          const isActive = btn.dataset.crsTab === tabName;
+          btn.setAttribute('aria-selected', String(isActive));
+          if (isActive) {
+            btn.className = 'crs-tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl border-b-2 border-rose-600 text-rose-500 bg-white/80 dark:bg-darkcard transition-all';
+          } else {
+            btn.className = 'crs-tab-btn flex-1 sm:flex-none px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-all';
+          }
+        });
+
+        Object.keys(panels).forEach((key) => {
+          panels[key].classList.toggle('hidden', key !== tabName);
+        });
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchCrsTab(btn.dataset.crsTab));
+      });
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function isHeaderRow(line) {
+        const lower = line.toLowerCase();
+        const headerKeywords = [
+          'timestamp', 'طابع زمني', 'الاسم والكود', 'discord id',
+          'الدرجة', 'النتيجة', 'البريد الإلكتروني', 'email address',
+          'اسم المتدرب', 'الحالة', 'النقاط'
+        ];
+        if (/\b\d{17,20}\b/.test(line)) return false;
+        let matches = 0;
+        for (const kw of headerKeywords) {
+          if (lower.includes(kw)) matches++;
+        }
+        return matches >= 1 && !/\d+\s*\/\s*\d+/.test(line);
+      }
+
+      function evaluatePassStatus(line, discordId) {
+        const cleaned = discordId ? line.replace(discordId, ' ') : line;
+        const lower = cleaned.toLowerCase();
+
+        if (/(راسب|مرفوض|لم يجتز|غير مجتاز|فاشل|fail|failed|rejected)/i.test(lower)) return 'fail';
+        if (/(ناجح|مقبول|اجتاز|مجتاز|pass|passed|accepted)/i.test(lower)) return 'pass';
+
+        const fractionMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+        if (fractionMatch) {
+          const score = parseFloat(fractionMatch[1]);
+          const max = parseFloat(fractionMatch[2]);
+          if (max > 0) return ((score / max) * 100) >= 70 ? 'pass' : 'fail';
+        }
+
+        const percentMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*%/);
+        if (percentMatch) {
+          return parseFloat(percentMatch[1]) >= 70 ? 'pass' : 'fail';
+        }
+
+        const columns = cleaned.split(/[\t,]+/).map((c) => c.trim()).filter(Boolean);
+        for (const col of columns) {
+          if (/^\d{1,3}(\.\d+)?$/.test(col)) {
+            const num = parseFloat(col);
+            if (num <= 10) return num >= 7 ? 'pass' : 'fail';
+            if (num <= 100) return num >= 70 ? 'pass' : 'fail';
+          }
+        }
+        return 'pass';
+      }
+
+      function extractNameAndCode(line, discordId) {
+        let text = discordId ? line.replace(discordId, '') : line;
+        text = text.replace(/\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[APMapmصم]+)?)?/g, '');
+        text = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '');
+        text = text.replace(/(ناجح|راسب|مقبول|مرفوض|لم يجتز|اجتاز|مجتاز|pass|passed|fail|failed)/gi, '');
+        text = text.replace(/\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?/g, '');
+        text = text.replace(/\d+(?:\.\d+)?\s*%/g, '');
+
+        const parts = text
+          .split(/[\t,]+/)
+          .map((p) => p.trim())
+          .filter((p) => p && !/^\d{1,3}(\.\d+)?$/.test(p));
+
+        let result = parts.join(' | ');
+        result = result.replace(/^[\s|\-–—]+|[\s|\-–—]+$/g, '').replace(/\s{2,}/g, ' ').trim();
+        return result || line.trim();
+      }
+
+      function renderPassedTable(passedList) {
+        if (passedList.length === 0) {
+          passedTableBody.innerHTML = '<tr><td colspan="3" class="py-10 text-center text-slate-400 font-semibold">لا توجد نتائج حتى الآن</td></tr>';
+          return;
+        }
+        passedTableBody.innerHTML = passedList.map((item, idx) => `
+          <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+            <td class="py-3 px-4 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold dark:text-slate-100 text-slate-800">${escapeHTML(item.name)}</td>
+            <td class="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold" dir="ltr">${escapeHTML(item.discordId)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function renderTelegram(passedList) {
+        if (passedList.length === 0) {
+          currentTelegramText = '';
+          telegramOutput.textContent = '';
+          telegramEmptyState.classList.remove('hidden');
+          telegramContentWrapper.classList.add('hidden');
+          return;
+        }
+        const dateVal = courseDateInput.value || 'غير محدد';
+        const lines = [
+          '📋 **نتائج الدورة التدريبية**',
+          `📅 **التاريخ:** ${dateVal}`,
+          `✅ **عدد الناجحين:** ${passedList.length}`,
+          '━━━━━━━━━━━━━━━━━━━━',
+          ...passedList.map((item, index) => `${index + 1}. ${item.name} | <@${item.discordId}>`),
+          '━━━━━━━━━━━━━━━━━━━━',
+          'ألف مبروك للناجحين ونتمنى التوفيق للجميع 🚑✨',
+        ];
+        currentTelegramText = lines.join('\n');
+        telegramOutput.textContent = currentTelegramText;
+        telegramEmptyState.classList.add('hidden');
+        telegramContentWrapper.classList.remove('hidden');
+      }
+
+      function renderInvalidTable(invalidList) {
+        if (invalidList.length === 0) {
+          invalidTableBody.innerHTML = '<tr><td colspan="2" class="py-10 text-center text-slate-400 font-semibold">لا توجد نتائج حتى الآن</td></tr>';
+          return;
+        }
+        invalidTableBody.innerHTML = invalidList.map((rawLine, idx) => `
+          <tr class="hover:bg-amber-500/5 transition-colors">
+            <td class="py-3 px-4 text-center font-bold text-amber-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-semibold dark:text-slate-200 text-slate-700 break-words">${escapeHTML(rawLine)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function parseData() {
+        const rawText = rawDataInput.value.trim();
+        if (!rawText) {
+          showToast('يرجى لصق البيانات أولاً!');
+          return;
+        }
+
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        let total = 0;
+        const passedList = [];
+        let failedCount = 0;
+        const invalidList = [];
+
+        for (const line of lines) {
+          if (isHeaderRow(line)) continue;
+          total++;
+
+          const idMatch = line.match(/\b(\d{17,20})\b/);
+          const discordId = idMatch ? idMatch[1] : null;
+
+          if (!discordId) {
+            invalidList.push(line);
+            continue;
+          }
+
+          const status = evaluatePassStatus(line, discordId);
+          if (status === 'fail') {
+            failedCount++;
+          } else {
+            passedList.push({
+              name: extractNameAndCode(line, discordId),
+              discordId,
+            });
+          }
+        }
+
+        statTotal.textContent = total;
+        statPassed.textContent = passedList.length;
+        statFailed.textContent = failedCount;
+        statInvalid.textContent = invalidList.length;
+
+        renderPassedTable(passedList);
+        renderTelegram(passedList);
+        renderInvalidTable(invalidList);
+
+        showToast(`تم فرز ${total} متقدم بنجاح!`);
+      }
+
+      function copyTelegram() {
+        if (!currentTelegramText) {
+          showToast('لا توجد برقية لنسخها حتى الآن!');
+          return;
+        }
+        copyText(currentTelegramText, 'تم نسخ البرقية بنجاح!');
+      }
+
+      function fillSampleData() {
+        rawDataInput.value = [
+          'الاسم والكود\tالدرجة\tDiscord ID',
+          'أحمد العتيبي | E-101\t9/10\t845920183746291840',
+          'سعد القحطاني | E-102\tناجح\t712345678901234567',
+          'خالد الشمري | E-103\tراسب\t912345678901234567',
+          'فهد الدوسري | E-104\t85%\t1029384756102938475',
+          'محمد الحربي | E-105\t5/10\t564738291056473829',
+          'عبدالله الغامدي | E-106\tناجح\t@abdullah_ems',
+          'نواف السبيعي | E-107\t10/10\t12345',
+        ].join('\n');
+        showToast('تمت تعبئة بيانات تجريبية بنجاح');
+      }
+
+      function clearAll() {
+        rawDataInput.value = '';
+        currentTelegramText = '';
+        statTotal.textContent = '0';
+        statPassed.textContent = '0';
+        statFailed.textContent = '0';
+        statInvalid.textContent = '0';
+        renderPassedTable([]);
+        renderTelegram([]);
+        renderInvalidTable([]);
+        showToast('تم مسح جميع البيانات');
+      }
+
+      processBtn.addEventListener('click', parseData);
+      copyResultBtn.addEventListener('click', copyTelegram);
+      copyTelegramInlineBtn.addEventListener('click', copyTelegram);
+      fillSampleBtn.addEventListener('click', fillSampleData);
+      clearBtn.addEventListener('click', clearAll);
+    }
+
+    // =========================================================================
     // 7. INITIALIZATION
     // =========================================================================
     window.onload = async function () {
       switchMainTab('docs');
       renderDocs();
+      initMonitorSystem();
+      initCoursesSystem();
       await loadUploadedMaps();
       renderMaps();
-      renderCommonViolations();
+      loadSavedDecisionIds();
+      switchViolationsSubTab('generator');
       setTierFilter('all');
       setScopeFilter('all');
-      setApprover('field');
+      setApprover('general');
       updateSelectedViolationsUI();
+      loadSavedRooms();
       switchAttendanceTab('basic');
       switchRoleTab('paramedic');
       calcTotalReports();
