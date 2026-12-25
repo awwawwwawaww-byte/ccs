@@ -965,15 +965,15 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم تقارير الإشراف</label>
-              <input id="roomSupervision" oninput="saveRoomsAndUpdate()" type="text" value="تقارير-الإشراف" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomSupervision" oninput="saveRoomsAndUpdate()" type="text" value="📝〢تقارير-العمليات" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم ساعات البوت</label>
-              <input id="roomBot" oninput="saveRoomsAndUpdate()" type="text" value="ساعات-البوت" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomBot" oninput="saveRoomsAndUpdate()" type="text" value="&quot;سجلات تسجيل الدخول&quot;" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 mb-1">روم حضور المعتمد</label>
-              <input id="roomCertified" oninput="saveRoomsAndUpdate()" type="text" value="دفتر-حضور-المعتمد" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
+              <input id="roomCertified" oninput="saveRoomsAndUpdate()" type="text" value="📝〢حضور-المعتمد" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-darkbg border border-black/10 dark:border-white/10 text-xs" />
             </div>
           </div>
 
@@ -1223,17 +1223,17 @@
         table: {
           headers: ['الموجة', 'القطاع / الجهة'],
           rows: [
-            ['الموجة 4', 'الأمن العام (عمليات لوس سانتوس)'],
-            ['الموجة 5', 'الأمن العام (عمليات ساندي وبوليتو)'],
-            ['الموجة 6', 'الأمن العام (شعبة المرور)'],
-            ['الموجة 7', 'أمن الطرق'],
-            ['الموجة 8، 9، 21', 'أمن المنشآت'],
+            ['الموجة 4', 'إدارة الشيرف'],
+            ['الموجة 5', 'إدارة الشيرف (عمليات ساندي وبوليتو)'],
+            ['الموجة 6', 'إدارة الشيرف (شعبة المرور)'],
+            ['الموجة 7', 'إدارة الطرق'],
+            ['الموجة 8، 9، 21', 'شرطة لوس'],
             ['الموجة 12', 'الرقابة والتفتيش (في حالة مشاهدة هاك فقط)'],
             ['الموجة 13', 'الهلال الأحمر (وحدات لوس سانتوس)'],
             ['الموجة 14', 'الهلال الأحمر (وحدات ساندي وبوليتو)'],
-            ['الموجة 15، 16، 25، 26', 'حرس الحدود'],
-            ['الموجة 17', 'الميكانيك'],
-            ['الموجة 18', 'الميكانيك']
+            ['الموجة 15، 16، 25، 26', 'شرطة بوليتو'],
+            ['الموجة 18', 'الميكانيك'],
+            ['الموجة 19', 'الميكانيك']
           ]
         }
       },
@@ -1296,8 +1296,8 @@
         badge: 'الاستقالة',
         content: [
           'لا يسمح لحاملي رتبة متدرب أو مستوى 1 بطلبها.',
-          'في حال الإصرار على الاستقالة وأنت تحمل رتبة متدرب يترتب عليها: غرامة بقيمة $1,000,000 ومنع التوظيف لمدة 14 يوم.',
-          'وفي حال الإصرار على الاستقالة وأنت تحمل رتبة مستوى 1 يترتب عليها: غرامة بقيمة $500,000 ومنع التوظيف لمدة 7 أيام.'
+          'في حال الإصرار على الاستقالة وأنت تحمل رتبة متدرب يترتب عليها: غرامة بقيمة $1,000,000 ومنع التوظيف لمدة 14 يوم للوظائف المعتمدة.',
+          'وفي حال الإصرار على الاستقالة وأنت تحمل رتبة مستوى 1 يترتب عليها: غرامة بقيمة $500,000 ومنع التوظيف لمدة 7 أيام للوظائف المعتمدة.'
         ]
       },
       {
@@ -1545,7 +1545,7 @@
     const mapsData = [
       {
         id: 'full_map',
-        localPath: 'maps/full-map.jpg',
+        localPath: 'maps/full-map.png',
         title: 'الخريطة كاملة (لوس + جزيرة فرسان + ساندي + بوليتو + جزيرة بوليتو)',
         freq: 'موجة 13 + 14',
         desc: 'نظرة شاملة على كامل نطاق التغطية الإسعافية والطرق السريعة الرابطة بين الشمال والجنوب.',
@@ -1595,7 +1595,7 @@
       },
       {
         id: 'los_port',
-        localPath: 'maps/los-port.jpg',
+        localPath: 'maps/los-port.png',
         title: 'ميناء لوس + التوسعات',
         freq: 'موجة 13',
         desc: 'منطقة الأرصفة التجارية، التوسعات الجنوبية، ومسارات دخول مركبات الإسعاف.',
@@ -1620,7 +1620,7 @@
       },
       {
         id: 'paleto_port',
-        localPath: 'maps/paleto-port.jpg',
+        localPath: 'maps/paleto-port.png',
         title: 'ميناء بوليتو',
         freq: 'موجة 14',
         desc: 'نقطة الإخلاء البحري الشمالية ورصيف القوارب التابع لمقاطعة بوليتو.',
@@ -1643,7 +1643,7 @@
       },
       {
         id: 'west_old_port',
-        localPath: 'maps/west-coast-old-port.jpg',
+        localPath: 'maps/west-old-port.png',
         title: 'الميناء القديمة للساحل الغربي',
         freq: 'موجة 14',
         desc: 'الرصيف الغربي القديم ونقاط الوصول من الطريق الساحلي الغربي.',
@@ -1666,7 +1666,7 @@
       },
       {
         id: 'military_airport',
-        localPath: 'maps/military-airport.jpg',
+        localPath: 'maps/military-airport.png',
         title: 'مطار القاعدة العسكرية',
         freq: 'تنسيق مسبق (موجة 10)',
         desc: 'منطقة محظورة — يمنع الدخول إليها إلا بإذن عسكري وتنسيق مباشر عبر العمليات.',
@@ -1855,7 +1855,7 @@
     function getMapVisualHTML(m) {
       const custom = getCustomMaps();
       const src = uploadedMapObjectUrls[m.id] || custom[m.id] || m.localPath;
-      return `<img src="${src}" alt="${m.title}" loading="lazy" decoding="async" class="w-full h-auto rounded-xl object-contain bg-[#07111f]" onerror="handleMapImgError(this, '${m.id}')" />`;
+      return `<img src="${src}" alt="${m.title}" class="w-full h-auto rounded-xl object-contain bg-[#07111f]" onerror="handleMapImgError(this, '${m.id}')" />`;
     }
 
     function renderMaps() {
@@ -2396,7 +2396,14 @@ ${userMention}
     // 6. TAB 4: رصد الحضور (DISCORD SEARCH + LOG ANALYZER)
     // =========================================================================
     let activeRoleTab = 'paramedic';
-    const ROOMS_STORAGE_KEY = 'red_crescent_polito_rooms_v3';
+    let currentDiscordCommands = [];
+    const ROOMS_STORAGE_KEY = 'red_crescent_polito_rooms_v7';
+
+    function copyDiscordCommand(idx) {
+      if (currentDiscordCommands[idx]) {
+        copyText(currentDiscordCommands[idx], 'تم نسخ أمر البحث');
+      }
+    }
 
     function loadSavedRooms() {
       try {
@@ -2455,9 +2462,9 @@ ${userMention}
       const rOps = document.getElementById('roomOps').value.trim() || '📝〢تقارير-العمليات';
       const rDep = document.getElementById('roomDeputy').value.trim() || '📝〢تقارير-العمليات';
       const rAtt = document.getElementById('roomAttendance').value.trim() || '📝〢دفتر-الحضور';
-      const rSup = document.getElementById('roomSupervision').value.trim() || 'تقارير-الإشراف';
-      const rBot = document.getElementById('roomBot').value.trim() || 'ساعات-البوت';
-      const rCert = document.getElementById('roomCertified').value.trim() || 'دفتر-حضور-المعتمد';
+      const rSup = document.getElementById('roomSupervision').value.trim() || '📝〢تقارير-العمليات';
+      const rBot = document.getElementById('roomBot').value.trim() || '"سجلات تسجيل الدخول"';
+      const rCert = document.getElementById('roomCertified').value.trim() || '📝〢حضور-المعتمد';
 
       let items = [];
       if (activeRoleTab === 'paramedic') {
@@ -2468,27 +2475,29 @@ ${userMention}
         ];
       } else if (activeRoleTab === 'supervisor') {
         items = [
-          { label: 'تقارير الإشراف', cmd: `in: ${rSup} after: ${date} from: ${uid}` },
-          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} mentions: ${uid}` }
+          { label: 'تقارير الإشراف', cmd: `mentions: ${uid} in: ${rSup} after: ${date}` },
+          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} ${uid}` }
         ];
       } else if (activeRoleTab === 'certified') {
         items = [
-          { label: 'دفتر حضور المعتمد', cmd: `in: ${rCert} after: ${date} from: ${uid}` },
-          { label: 'تقارير الإشراف', cmd: `in: ${rSup} after: ${date} from: ${uid}` }
+          { label: 'دفتر حضور المعتمد', cmd: `from: ${uid} in: ${rCert} after: ${date}` },
+          { label: 'تقارير الإشراف', cmd: `mentions: ${uid} in: ${rSup} after: ${date}` }
         ];
       } else {
         items = [
           { label: 'تواجد الأيام', cmd: `in: ${rAtt} after: ${date} from: ${uid}` },
-          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} mentions: ${uid}` }
+          { label: 'ساعات البوت', cmd: `in: ${rBot} after: ${date} ${uid}` }
         ];
       }
 
-      document.getElementById('discordCommandsContainer').innerHTML = items.map(it => `
+      currentDiscordCommands = items.map(it => it.cmd);
+
+      document.getElementById('discordCommandsContainer').innerHTML = items.map((it, idx) => `
         <div class="space-y-1.5">
           <div class="text-xs font-extrabold text-rose-500">${it.label}</div>
           <div class="flex items-center gap-2.5">
-            <input readonly value="${it.cmd}" dir="ltr" class="flex-1 px-4 py-3 rounded-xl bg-black/5 dark:bg-[#0b1018] border border-black/10 dark:border-white/10 text-xs sm:text-[13px] font-mono text-left text-slate-800 dark:text-slate-100 focus:outline-none" />
-            <button type="button" onclick="copyText('${it.cmd.replace(/'/g, "\\'")}', 'تم نسخ أمر البحث')" class="px-5 py-3 rounded-xl bg-black/10 dark:bg-[#171e2b] hover:bg-rose-600 text-slate-800 dark:text-white hover:text-white border border-black/10 dark:border-white/15 text-xs sm:text-sm font-extrabold transition-colors shrink-0">نسخ</button>
+            <input readonly value="${it.cmd.replace(/"/g, '&quot;')}" dir="ltr" class="flex-1 px-4 py-3 rounded-xl bg-black/5 dark:bg-[#0b1018] border border-black/10 dark:border-white/10 text-xs sm:text-[13px] font-mono text-left text-slate-800 dark:text-slate-100 focus:outline-none" />
+            <button type="button" onclick="copyDiscordCommand(${idx})" class="px-5 py-3 rounded-xl bg-black/10 dark:bg-[#171e2b] hover:bg-rose-600 text-slate-800 dark:text-white hover:text-white border border-black/10 dark:border-white/15 text-xs sm:text-sm font-extrabold transition-colors shrink-0">نسخ</button>
           </div>
         </div>
       `).join('');
